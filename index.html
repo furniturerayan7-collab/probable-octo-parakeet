@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FURNITURE RAYAN | ريان للأثاث والمطابخ - سعر الورشة | تسليم فوري</title>
+    <meta name="description" content="ورشة الريان لتصميم وتنفيذ المطابخ والدريسنج روم وغرف النوم والأبواب والديكورات الخشبية في القاهرة والجيزة. رسم هندسي مجاني قبل التنفيذ.">
+    <meta name="theme-color" content="#3B281E">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ورشة الريان | أثاث ومطابخ حسب الطلب">
+    <meta property="og:description" content="تصميم هندسي مجاني وتنفيذ مطابخ ودريسنج روم وغرف نوم وديكورات خشبية في القاهرة والجيزة.">
+    <meta property="og:url" content="https://furniturerayan7-collab.github.io/probable-octo-parakeet/">
 
     <!-- Google Fonts: Cairo & Tajawal -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -165,6 +171,12 @@
         </div>
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-walnut/10 mb-8 space-y-4">
             <div id="category-tabs" class="flex flex-wrap items-center gap-2" aria-label="تصنيف المنتجات"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs text-walnut/70">رتّب المنتجات أو احفظ المفضلة للرجوع إليها لاحقًا.</p>
+                <button id="favorites-filter" type="button" aria-pressed="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">
+                    <i class="fa-regular fa-heart ml-1"></i>المفضلة <span id="favorites-count">0</span>
+                </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <input type="search" id="search-input" aria-label="ابحث في المنتجات" placeholder="ابحث بالاسم أو الخامة..."
                        class="w-full px-4 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
@@ -216,7 +228,8 @@
                 <button type="submit" class="w-full bg-walnut hover:bg-charcoal text-white font-extrabold py-3.5 rounded-xl">تأكيد طلب المعاينة</button>
             </form>
             <div id="form-success" class="hidden mt-5 p-4 rounded-2xl bg-green-50 border border-green-200 text-green-900 text-sm font-bold">
-                تم تسجيل طلبك بنجاح. <a id="success-wa-link" href="#" target="_blank" class="underline text-green-700">إرسال على واتساب</a>
+                بيانات طلبك جاهزة. اضغط لإرسالها وتأكيدها عبر واتساب:
+                <a id="success-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="underline text-green-700">إرسال الطلب على واتساب</a>
             </div>
         </div>
     </section>
@@ -296,7 +309,7 @@
                         <input type="file" id="products-csv-input" accept=".csv,text/csv" class="min-w-0 flex-1 text-xs">
                         <button type="button" onclick="exportProductsCsv()" class="bg-white border border-walnut/20 text-charcoal text-xs font-extrabold px-3 py-2 rounded-lg">تصدير CSV</button>
                     </div>
-                    <p class="text-[11px] text-walnut/75">الاستيراد يضيف المنتجات للكتالوج الحالي. احفظ الملف بترميز UTF-8.</p>
+                    <p class="text-[11px] text-walnut/75">الاستيراد يضيف المنتجات للكتالوج الحالي. الأعمدة الاختيارية: image, description, material, salePrice, badge. اجعل badge مثل: جديد، الأكثر طلبًا. احفظ الملف بترميز UTF-8.</p>
                 </div>
                 <div id="admin-products-list" class="space-y-2 max-h-96 overflow-y-auto bg-cream p-3 rounded-xl"></div>
                 <div class="flex gap-2">
@@ -390,6 +403,8 @@
         let searchQuery = '';
         let sortMode = 'featured';
         let visibleProductCount = 9;
+        let showFavoritesOnly = false;
+        let favoriteProducts = new Set();
         const productsPerPage = 9;
         let cart = [];
         let isAdminUnlocked = false;
@@ -427,20 +442,37 @@
                 name,
                 category,
                 price: Number.isFinite(price) && price >= 0 ? price : 0,
+                salePrice: product.salePrice !== '' && product.salePrice !== null && product.salePrice !== undefined
+                    && Number.isFinite(Number(product.salePrice)) && Number(product.salePrice) >= 0 && Number(product.salePrice) < price
+                    ? Number(product.salePrice)
+                    : null,
                 image: safeImageUrl(product.image),
                 material: String(product.material || '').trim(),
-                description: String(product.description || '').trim()
+                description: String(product.description || '').trim(),
+                badge: String(product.badge || '').trim()
             };
         }
 
         function readLocalSiteConfig() {
             try {
                 const saved = JSON.parse(localStorage.getItem('rayan-site-config') || 'null');
-                if (!saved || typeof saved !== 'object') return;
-                siteConfig = { ...siteConfig, ...saved };
-                if (Array.isArray(saved.products)) {
-                    products = saved.products.map((product, index) => normalizeProduct(product, index))
-                        .filter(product => product.name && product.category);
+                if (saved && typeof saved === 'object') {
+                    siteConfig = { ...siteConfig, ...saved };
+                    if (Array.isArray(saved.products)) {
+                        products = saved.products.map((product, index) => normalizeProduct(product, index))
+                            .filter(product => product.name && product.category);
+                    }
+                }
+                const favorites = JSON.parse(localStorage.getItem('rayan-favorites') || '[]');
+                if (Array.isArray(favorites)) favoriteProducts = new Set(favorites.map(String));
+                const savedCart = JSON.parse(localStorage.getItem('rayan-cart') || '[]');
+                if (Array.isArray(savedCart)) {
+                    cart = savedCart.filter(item => item && products.some(product => product.id === String(item.id)))
+                        .map(item => {
+                            const product = products.find(candidate => candidate.id === String(item.id));
+                            const qty = Number(item.qty);
+                            return { ...product, price: product.salePrice || product.price, qty: Number.isInteger(qty) && qty > 0 ? qty : 1 };
+                        });
                 }
             } catch {
                 showToast('تعذر تحميل التعديلات المحفوظة على هذا الجهاز');
@@ -461,6 +493,10 @@
             const maxPriceValue = document.getElementById('price-max').value;
             const minPrice = minPriceValue === '' ? null : Number(minPriceValue);
             const maxPrice = maxPriceValue === '' ? null : Number(maxPriceValue);
+            const favoriteCount = products.filter(product => favoriteProducts.has(product.id)).length;
+            document.getElementById('favorites-count').textContent = favoriteCount;
+            document.getElementById('favorites-filter').setAttribute('aria-pressed', String(showFavoritesOnly));
+            document.getElementById('favorites-filter').className = `px-4 py-2 rounded-xl text-sm font-bold ${showFavoritesOnly ? 'bg-walnut text-white' : 'bg-cream text-charcoal'}`;
             const list = products.filter(p => {
                 const okCat = currentCategory === 'all' || p.category === currentCategory;
                 const q = searchQuery.trim().toLowerCase();
@@ -468,7 +504,8 @@
                 const okSearch = !q || searchText.includes(q);
                 const okMin = minPrice === null || (Number.isFinite(minPrice) && p.price >= minPrice);
                 const okMax = maxPrice === null || (Number.isFinite(maxPrice) && p.price <= maxPrice);
-                return okCat && okSearch && okMin && okMax;
+                const okFavorite = !showFavoritesOnly || favoriteProducts.has(p.id);
+                return okCat && okSearch && okMin && okMax && okFavorite;
             });
             if (sortMode === 'price-asc') list.sort((a, b) => a.price - b.price);
             if (sortMode === 'price-desc') list.sort((a, b) => b.price - a.price);
@@ -481,8 +518,15 @@
             loadMore.classList.toggle('hidden', visible.length >= list.length);
             grid.innerHTML = visible.map(p => `
                 <article class="product-card bg-white rounded-3xl overflow-hidden border border-walnut/10 shadow-sm flex flex-col">
-                    <div class="h-52 overflow-hidden bg-cream-dark">
+                    <div class="h-52 overflow-hidden bg-cream-dark relative">
                         <img src="${escapeHTML(p.image || fallbackImage)}" alt="${escapeHTML(p.name)}" loading="lazy" class="product-img w-full h-full object-cover transition-transform duration-500" onerror="this.onerror=null;this.src='${fallbackImage}'">
+                        <div class="absolute top-3 right-3 flex flex-wrap gap-2">
+                            ${p.badge ? `<span class="bg-honey text-charcoal text-[11px] font-black px-2.5 py-1 rounded-full">${escapeHTML(p.badge)}</span>` : ''}
+                            ${p.salePrice ? '<span class="bg-red-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full">عرض خاص</span>' : ''}
+                        </div>
+                        <button type="button" aria-label="${favoriteProducts.has(p.id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" aria-pressed="${favoriteProducts.has(p.id)}" onclick="toggleFavorite('${p.id}')" class="absolute top-3 left-3 w-10 h-10 rounded-full bg-white/95 text-red-600 shadow flex items-center justify-center">
+                            <i class="${favoriteProducts.has(p.id) ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                        </button>
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between">
                         <div>
@@ -492,10 +536,16 @@
                         </div>
                         <div class="pt-3 border-t border-walnut/10">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-black text-walnut"><span class="block text-[10px] font-semibold text-walnut/60">سعر مبدئي</span>${formatEGP(p.price)}</span>
+                                <span class="font-black text-walnut">
+                                    <span class="block text-[10px] font-semibold text-walnut/60">سعر مبدئي</span>
+                                    ${p.salePrice ? `<span class="text-red-700">${formatEGP(p.salePrice)}</span><del class="block text-xs text-walnut/50">${formatEGP(p.price)}</del>` : formatEGP(p.price)}
+                                </span>
                                 <button onclick="addToCart('${p.id}')" class="bg-walnut hover:bg-charcoal text-white text-xs font-extrabold px-4 py-2 rounded-xl">أضف للسلة</button>
                             </div>
-                            <button type="button" onclick="openProductDetails('${p.id}')" class="text-walnut hover:text-honey text-xs font-bold mt-3">تفاصيل المنتج</button>
+                            <div class="flex items-center justify-between gap-2 mt-3">
+                                <button type="button" onclick="openProductDetails('${p.id}')" class="text-walnut hover:text-honey text-xs font-bold">تفاصيل المنتج</button>
+                                <button type="button" onclick="askAboutProduct('${p.id}')" class="text-green-700 hover:text-green-800 text-xs font-bold"><i class="fa-brands fa-whatsapp ml-1"></i>اسأل عن المنتج</button>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -546,6 +596,32 @@
             renderProducts();
         });
 
+        document.getElementById('favorites-filter').addEventListener('click', () => {
+            showFavoritesOnly = !showFavoritesOnly;
+            visibleProductCount = productsPerPage;
+            renderProducts();
+        });
+
+        function toggleFavorite(id) {
+            const productId = String(id);
+            if (favoriteProducts.has(productId)) favoriteProducts.delete(productId);
+            else favoriteProducts.add(productId);
+            try {
+                localStorage.setItem('rayan-favorites', JSON.stringify([...favoriteProducts]));
+            } catch (error) {
+                console.error('Could not save favorites on this device.', error);
+                showToast('تعذر حفظ المفضلة على هذا الجهاز.');
+            }
+            renderProducts();
+        }
+
+        function askAboutProduct(id) {
+            const product = products.find(item => item.id === String(id));
+            if (!product) return;
+            const message = `السلام عليكم، أريد الاستفسار عن: ${product.name} - السعر الاسترشادي ${formatEGP(product.salePrice || product.price)}.`;
+            window.open(`https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+        }
+
         function openProductDetails(id) {
             const product = products.find(item => item.id === String(id));
             if (!product) return;
@@ -555,7 +631,9 @@
             document.getElementById('product-modal-title').textContent = product.name;
             document.getElementById('product-modal-material').textContent = product.material ? `الخامة: ${product.material}` : '';
             document.getElementById('product-modal-description').textContent = product.description || 'تواصل معنا لمعرفة التفاصيل والمقاسات المتاحة.';
-            document.getElementById('product-modal-price').textContent = formatEGP(product.price);
+            document.getElementById('product-modal-price').textContent = product.salePrice
+                ? `${formatEGP(product.salePrice)} (بدلًا من ${formatEGP(product.price)}) — سعر مبدئي`
+                : `${formatEGP(product.price)} — سعر مبدئي`;
             document.getElementById('product-modal-add').onclick = () => addToCart(product.id);
             const modal = document.getElementById('product-modal');
             modal.classList.remove('hidden');
@@ -575,14 +653,20 @@
         function addToCart(id) {
             const p = products.find(x => x.id === String(id));
             if (!p) return;
+            const cartPrice = p.salePrice || p.price;
             const found = cart.find(x => x.id === p.id);
             if (found) found.qty += 1;
-            else cart.push({ ...p, qty: 1 });
+            else cart.push({ ...p, price: cartPrice, qty: 1 });
             updateCartUI();
             showToast('تمت الإضافة للسلة');
         }
 
         function updateCartUI() {
+            try {
+                localStorage.setItem('rayan-cart', JSON.stringify(cart));
+            } catch (error) {
+                console.error('Could not save the cart on this device.', error);
+            }
             document.getElementById('cart-badge').textContent = cart.reduce((s, i) => s + i.qty, 0);
             const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
             document.getElementById('cart-total').textContent = formatEGP(total);
@@ -627,7 +711,7 @@
             const msg = `طلب معاينة: ${payload.name} - ${payload.phone} - ${payload.area} - ${payload.type}`;
             document.getElementById('success-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(msg)}`;
             document.getElementById('form-success').classList.remove('hidden');
-            showToast('تم حفظ طلب المعاينة');
+            showToast('طلبك جاهز للإرسال عبر واتساب');
         }
 
         function applySiteConfigToDOM() {
@@ -702,9 +786,11 @@
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" aria-label="القسم" value="${escapeHTML(p.category)}" oninput="updateProductField(${idx},'category',this.value)" class="px-2 py-1 rounded bg-cream text-xs font-bold" placeholder="القسم">
                         <input type="number" min="0" aria-label="السعر بالجنيه" value="${p.price}" oninput="updateProductField(${idx},'price',this.value)" class="px-2 py-1 rounded bg-cream text-xs font-black" placeholder="السعر">
+                        <input type="number" min="0" aria-label="سعر العرض بالجنيه" value="${p.salePrice ?? ''}" oninput="updateProductField(${idx},'salePrice',this.value)" class="px-2 py-1 rounded bg-cream text-xs font-black" placeholder="سعر العرض (اختياري)">
                     </div>
                     <input type="url" aria-label="رابط صورة المنتج" value="${escapeHTML(p.image)}" oninput="updateProductField(${idx},'image',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" placeholder="رابط الصورة (https://...)">
                     <input type="text" aria-label="الخامة" value="${escapeHTML(p.material)}" oninput="updateProductField(${idx},'material',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" placeholder="الخامة">
+                        <input type="text" aria-label="شارة المنتج" value="${escapeHTML(p.badge)}" oninput="updateProductField(${idx},'badge',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" placeholder="شارة اختيارية: جديد، الأكثر طلبًا">
                     <textarea aria-label="وصف المنتج" oninput="updateProductField(${idx},'description',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" rows="2" placeholder="وصف المنتج">${escapeHTML(p.description)}</textarea>
                 </div>
             `).join('');
@@ -716,9 +802,15 @@
             if (field === 'price') {
                 const price = Number(value);
                 product.price = Number.isFinite(price) && price >= 0 ? price : 0;
+                if (product.salePrice !== null && product.salePrice >= product.price) product.salePrice = null;
+            } else if (field === 'salePrice') {
+                const salePrice = value === '' ? null : Number(value);
+                product.salePrice = salePrice !== null && Number.isFinite(salePrice) && salePrice >= 0 && salePrice < product.price
+                    ? salePrice
+                    : null;
             } else if (field === 'image') {
                 product.image = safeImageUrl(value);
-            } else if (['name', 'category', 'material', 'description'].includes(field)) {
+            } else if (['name', 'category', 'material', 'description', 'badge'].includes(field)) {
                 product[field] = value.trim();
             }
             renderProducts();
@@ -802,7 +894,9 @@
                         price,
                         image: row.image,
                         description: row.description,
-                        material: row.material
+                        material: row.material,
+                        salePrice: row.saleprice,
+                        badge: row.badge
                     }, products.length + index);
                 });
                 products.push(...imported);
@@ -822,7 +916,7 @@
         }
 
         function exportProductsCsv() {
-            const headers = ['name', 'category', 'price', 'image', 'description', 'material'];
+            const headers = ['name', 'category', 'price', 'salePrice', 'badge', 'image', 'description', 'material'];
             const rows = products.map(product => headers.map(header => csvCell(product[header])).join(','));
             const csv = `\uFEFF${headers.join(',')}\r\n${rows.join('\r\n')}`;
             const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -841,6 +935,7 @@
             renderProducts();
             try {
                 localStorage.setItem('rayan-site-config', JSON.stringify({ ...siteConfig, products }));
+                localStorage.setItem('rayan-favorites', JSON.stringify([...favoriteProducts]));
             } catch (error) {
                 console.error('Could not save the catalog on this device.', error);
                 showToast('تعذر الحفظ على هذا الجهاز. تحقق من مساحة التخزين.');
