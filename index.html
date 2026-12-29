@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FURNITURE RAYAN | ريان للأثاث والمطابخ - سعر الورشة | تسليم فوري</title>
+
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        walnut: { DEFAULT: '#3B281E', light: '#543A2C', dark: '#261912' },
+                        charcoal: { DEFAULT: '#181818', light: '#2A2A2A' },
+                        cream: { DEFAULT: '#F8F6F2', dark: '#EFEBE3' },
+                        honey: { DEFAULT: '#C89D54', light: '#DFB772', dark: '#A67E3B' }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #F8F6F2;
+            color: #181818;
+            overflow-x: hidden;
+        }
+        .glass-nav {
+            background: rgba(248, 246, 242, 0.92);
+            backdrop-filter: blur(12px);
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.06);
+        }
+        .modal-backdrop {
+            background: rgba(24, 24, 24, 0.72);
+            backdrop-filter: blur(4px);
+        }
+        @keyframes waPulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        .wa-float { animation: waPulse 2s infinite; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-walnut/10">
+        <div class="bg-charcoal text-cream text-xs py-1.5 px-4">
+            <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-4">
+                    <span><i class="fa-solid fa-location-dot text-honey ml-1"></i> القاهرة والجيزة</span>
+                    <span class="hidden sm:inline"><i class="fa-solid fa-truck-fast text-honey ml-1"></i> تسليم فوري ومعاينة مجانية</span>
+                </div>
+                <a id="top-wa-link" href="https://wa.me/201090546262" target="_blank" class="flex items-center gap-1.5 hover:text-honey font-semibold">
+                    <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
+                    <span dir="ltr">01090546262</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="#home" class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-walnut flex items-center justify-center border border-honey/40">
+                    <span class="text-honey font-black text-xl">FR</span>
+                </div>
+                <div>
+                    <span class="font-black text-lg sm:text-xl text-charcoal block leading-none">FURNITURE <span class="text-honey">RAYAN</span></span>
+                    <span class="text-[11px] font-bold text-walnut mt-1 block">سعر الورشة | تسليم فوري</span>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-7 font-bold text-sm text-charcoal">
+                <a href="#home" class="hover:text-honey">الرئيسية</a>
+                <a href="#catalog" class="hover:text-honey">الأقسام</a>
+                <a href="#measurement" class="hover:text-honey">اطلب معاينة</a>
+                <a href="#contact" class="hover:text-honey">تواصل معنا</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <button onclick="openAdminModal()" class="inline-flex items-center gap-1.5 bg-cream hover:bg-honey/20 text-charcoal border border-walnut/20 text-xs font-extrabold px-3 py-2.5 rounded-xl">
+                    <i class="fa-solid fa-pen-to-square text-walnut"></i>
+                    <span id="admin-btn-label" class="hidden sm:inline">تعديل الصفحة</span>
+                </button>
+                <button onclick="toggleCart()" class="relative flex items-center gap-2 bg-honey/15 hover:bg-honey text-charcoal hover:text-white border border-honey/40 px-3.5 py-2.5 rounded-xl font-bold text-sm">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-badge" class="w-5 h-5 rounded-full bg-walnut text-white text-[11px] font-extrabold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section id="home" class="relative bg-charcoal text-white overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1920&q=85"
+                 alt="مطابخ مودرن ريان للأثاث"
+                 class="w-full h-full object-cover opacity-35"
+                 onerror="this.src='https://placehold.co/1920x1080/181818/C89D54?text=FURNITURE+RAYAN'">
+            <div class="absolute inset-0 bg-gradient-to-l from-charcoal via-charcoal/80 to-transparent"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+            <div class="max-w-2xl">
+                <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
+                    أثاث ومطابخ مودرن
+                    <span class="text-honey block mt-2">بسعر الورشة وتسليم فوري</span>
+                </h1>
+                <p id="hero-desc" class="text-cream/85 text-base sm:text-lg leading-relaxed mb-8 font-medium">
+                    في ريان للأثاث والمطابخ (FURNITURE RAYAN) ننفذ لك مطبخك، غرفة الدريسنج روم، غرف النوم، والأبواب العمولة بخامات أصلية مع ضمان حقيقي ومعاينة مجانية في القاهرة والجيزة.
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="#catalog" class="bg-honey hover:bg-honey-dark text-charcoal font-extrabold px-6 py-3.5 rounded-xl text-sm sm:text-base">تصفح المنتجات</a>
+                    <a href="#measurement" class="bg-cream/10 hover:bg-cream/20 border border-cream/30 text-white font-bold px-6 py-3.5 rounded-xl text-sm sm:text-base">اطلب معاينة مجانية</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalog -->
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-2xl p-4 sm:p-5 border border-walnut/10 mb-10">
+            <div id="category-tabs" class="flex flex-wrap items-center gap-2">
+                <button data-category="all" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-walnut text-white">الكل</button>
+                <button data-category="مطابخ" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">مطابخ</button>
+                <button data-category="دريسنج روم" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">دريسنج روم</button>
+                <button data-category="غرف نوم" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">غرف نوم</button>
+                <button data-category="أبواب عمولة" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">أبواب عمولة</button>
+                <button data-category="جزامات" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">جزامات</button>
+            </div>
+            <input type="text" id="search-input" placeholder="ابحث باسم المنتج أو الخامة..."
+                   class="w-full lg:w-80 px-4 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
+        </div>
+
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+    </section>
+
+    <!-- Measurement Form -->
+    <section id="measurement" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div class="bg-white rounded-3xl shadow-xl border border-walnut/10 p-8 sm:p-12 max-w-3xl mx-auto">
+            <h2 class="text-2xl sm:text-3xl font-black text-charcoal mb-2">اطلب معاينة مجانية أو عرض سعر</h2>
+            <p class="text-sm text-walnut/75 mb-6">سجل بياناتك وسيتم إرسال الطلب وحفظه في قاعدة البيانات (عند تفعيل مفاتيح Firebase).</p>
+            <form id="measurement-form" onsubmit="handleMeasurementSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input type="text" id="req-name" required placeholder="الاسم بالكامل *" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
+                    <input type="tel" id="req-phone" required placeholder="رقم الموبايل *" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <select id="req-area" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
+                        <option value="القاهرة">القاهرة</option>
+                        <option value="الجيزة">الجيزة</option>
+                    </select>
+                    <select id="req-type" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
+                        <option value="مطبخ">مطبخ عمولة</option>
+                        <option value="دريسنج روم">دريسنج روم</option>
+                        <option value="غرفة نوم">غرفة نوم</option>
+                        <option value="باب عمولة">باب عمولة</option>
+                        <option value="جزامة">جزامة</option>
+                    </select>
+                </div>
+                <textarea id="req-notes" rows="3" placeholder="ملاحظات أو مقاسات تقريبية" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold"></textarea>
+                <button type="submit" class="w-full bg-walnut hover:bg-charcoal text-white font-extrabold py-3.5 rounded-xl">تأكيد طلب المعاينة</button>
+            </form>
+            <div id="form-success" class="hidden mt-5 p-4 rounded-2xl bg-green-50 border border-green-200 text-green-900 text-sm font-bold">
+                تم تسجيل طلبك بنجاح. <a id="success-wa-link" href="#" target="_blank" class="underline text-green-700">إرسال على واتساب</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-charcoal text-white py-10 border-t-4 border-honey text-center text-sm">
+        <p class="font-bold">FURNITURE RAYAN — القاهرة والجيزة | واتساب: <span dir="ltr">01090546262</span></p>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCart()" class="absolute inset-0 modal-backdrop"></div>
+        <div class="absolute top-0 left-0 h-full w-full max-w-md bg-cream shadow-2xl flex flex-col justify-between">
+            <div class="bg-charcoal text-white p-5 flex items-center justify-between">
+                <h3 class="font-black">سلة الطلبات</h3>
+                <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-white/10"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+            <div class="bg-white border-t border-walnut/10 p-5 space-y-3">
+                <div class="flex justify-between font-black">
+                    <span>الإجمالي التقديري:</span>
+                    <span id="cart-total">0 ج.م</span>
+                </div>
+                <button onclick="checkoutWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl">إتمام الطلب عبر واتساب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+            <button onclick="closeAdminModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-cream"><i class="fa-solid fa-xmark"></i></button>
+            <div id="admin-login-box" class="space-y-4 text-center py-4">
+                <h3 class="text-xl font-black">دخول وضع تعديل الصفحة</h3>
+                <input type="password" id="admin-pass-input" placeholder="كلمة المرور (rayan2026)" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/20 text-center font-bold">
+                <p id="admin-login-error" class="hidden text-xs text-red-600 font-bold">كلمة المرور غير صحيحة.</p>
+                <button onclick="unlockAdminEditor()" class="w-full bg-walnut text-white font-extrabold py-3 rounded-xl">تفعيل التعديل</button>
+            </div>
+            <div id="admin-editor-box" class="hidden space-y-4">
+                <h3 class="text-lg font-black">تعديل المحتوى والمنتجات</h3>
+                <input type="text" id="edit-hero-title" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-bold" placeholder="عنوان الهيرو">
+                <textarea id="edit-hero-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold" placeholder="وصف الهيرو"></textarea>
+                <input type="text" id="edit-wa-phone" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-bold" placeholder="201090546262">
+                <div id="admin-products-list" class="space-y-2 max-h-56 overflow-y-auto bg-cream p-3 rounded-xl"></div>
+                <div class="flex gap-2">
+                    <button onclick="addNewProductRow()" class="bg-walnut text-white text-xs font-extrabold px-3 py-2 rounded-lg">+ إضافة منتج</button>
+                    <button onclick="saveSiteSettings()" class="flex-1 bg-green-600 text-white text-sm font-extrabold py-2.5 rounded-xl">حفظ التعديلات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating WhatsApp -->
+    <a id="float-wa-link" href="https://wa.me/201090546262" target="_blank" class="wa-float fixed bottom-6 right-6 z-40 w-14 h-14 bg-green-500 text-white rounded-full flex items-center justify-center text-3xl shadow-xl">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div id="toast-msg" class="bg-charcoal text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-xl"></div>
+    </div>
+
+    <!-- Firebase Module (Ready for PRODUCTION_FIREBASE_CONFIG) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const PRODUCTION_FIREBASE_CONFIG = null; // ضع كائن firebaseConfig هنا عند الربط السحابي
+        const PRODUCTION_APP_ID = 'furniture-rayan-prod';
+
+        let db = null;
+        let dbReady = false;
+
+        async function initDatabase() {
+            const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : PRODUCTION_FIREBASE_CONFIG;
+            if (!rawConfig) return;
+            const cfg = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+            const appId = typeof __app_id !== 'undefined' ? __app_id : PRODUCTION_APP_ID;
+            const app = initializeApp(cfg);
+            const auth = getAuth(app);
+            db = getFirestore(app);
+            await signInAnonymously(auth);
+            dbReady = true;
+
+            const cfgDoc = doc(db, 'artifacts', appId, 'public', 'data', 'site_config', 'main');
+            onSnapshot(cfgDoc, (snap) => {
+                if (snap.exists() && typeof window.applyRemoteSiteConfig === 'function') {
+                    window.applyRemoteSiteConfig(snap.data());
+                }
+            });
+
+            window.saveMeasurementToDB = async (payload) => {
+                if (!dbReady) return;
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'measurement_requests'), {
+                    ...payload,
+                    createdAt: serverTimestamp()
+                });
+            };
+
+            window.saveOrderToDB = async (payload) => {
+                if (!dbReady) return;
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), {
+                    ...payload,
+                    createdAt: serverTimestamp()
+                });
+            };
+
+            window.saveSiteConfigToDB = async (payload) => {
+                if (!dbReady) return false;
+                await setDoc(cfgDoc, { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+                return true;
+            };
+        }
+
+        initDatabase().catch(() => {});
+    </script>
+
+    <!-- App Logic -->
+    <script>
+        const products = [
+            { id: 1, name: 'مطبخ مودرن اوف وايت لامع وبني جوزي', category: 'مطابخ', price: 38500, image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80' },
+            { id: 2, name: 'مطبخ اكليرك فانيليا لاتيه فاخر', category: 'مطابخ', price: 44000, image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=800&q=80' },
+            { id: 3, name: 'دريسنج روم زجاج عسلي بإطار أسود', category: 'دريسنج روم', price: 32000, image: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=800&q=80' },
+            { id: 4, name: 'غرفة نوم مودرن قشرة أرو بالكامل', category: 'غرف نوم', price: 48000, image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=80' },
+            { id: 5, name: 'باب عمولة HPL مودرن', category: 'أبواب عمولة', price: 6800, image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80' },
+            { id: 6, name: 'جزامة مودرن متعددة الأدوار', category: 'جزامات', price: 6200, image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let cart = [];
+        let isAdminUnlocked = false;
+        let siteConfig = {
+            heroTitle: 'أثاث ومطابخ مودرن — بسعر الورشة وتسليم فوري',
+            heroDesc: 'في ريان للأثاث والمطابخ (FURNITURE RAYAN) ننفذ لك مطبخك، غرفة الدريسنج روم، غرف النوم، والأبواب العمولة بخامات أصلية مع ضمان حقيقي ومعاينة مجانية في القاهرة والجيزة.',
+            whatsappPhone: '201090546262',
+            adminPass: 'rayan2026'
+        };
+
+        const formatEGP = (n) => Number(n).toLocaleString('ar-EG') + ' ج.م';
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const list = products.filter(p => {
+                const okCat = currentCategory === 'all' || p.category === currentCategory;
+                const q = searchQuery.trim().toLowerCase();
+                const okSearch = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+                return okCat && okSearch;
+            });
+            grid.innerHTML = list.map(p => `
+                <article class="product-card bg-white rounded-3xl overflow-hidden border border-walnut/10 shadow-sm flex flex-col">
+                    <div class="h-52 overflow-hidden bg-cream-dark">
+                        <img src="${p.image}" alt="${p.name}" class="product-img w-full h-full object-cover transition-transform duration-500" onerror="this.src='https://placehold.co/800x600/3B281E/C89D54?text=RAYAN'">
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold text-honey">${p.category}</span>
+                            <h3 class="font-black text-base text-charcoal mt-1 mb-3">${p.name}</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-walnut/10">
+                            <span class="font-black text-walnut">${formatEGP(p.price)}</span>
+                            <button onclick="addToCart(${p.id})" class="bg-walnut hover:bg-charcoal text-white text-xs font-extrabold px-4 py-2 rounded-xl">أضف للسلة</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal');
+                btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-walnut text-white';
+                currentCategory = btn.dataset.category;
+                renderProducts();
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderProducts();
+        });
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            const found = cart.find(x => x.id === id);
+            if (found) found.qty += 1;
+            else cart.push({ ...p, qty: 1 });
+            updateCartUI();
+            showToast('تمت الإضافة للسلة');
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-badge').textContent = cart.reduce((s, i) => s + i.qty, 0);
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById('cart-total').textContent = formatEGP(total);
+            document.getElementById('cart-items').innerHTML = cart.length ? cart.map((i, idx) => `
+                <div class="bg-white p-3 rounded-xl border border-walnut/10 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-xs">${i.name}</p>
+                        <p class="text-[11px] text-walnut">${formatEGP(i.price)} × ${i.qty}</p>
+                    </div>
+                    <button onclick="cart.splice(${idx},1);updateCartUI()" class="text-red-600 text-xs font-bold">حذف</button>
+                </div>
+            `).join('') : '<p class="text-center text-sm text-walnut/70 py-10">السلة فارغة</p>';
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('hidden');
+        }
+
+        async function checkoutWhatsApp() {
+            if (!cart.length) return showToast('السلة فارغة');
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            if (typeof window.saveOrderToDB === 'function') {
+                await window.saveOrderToDB({ items: cart, total }).catch(() => {});
+            }
+            const lines = cart.map((i, n) => `${n + 1}. ${i.name} (${i.qty}) - ${formatEGP(i.price * i.qty)}`).join('\n');
+            const msg = `مرحباً FURNITURE RAYAN، طلبي:\n${lines}\nالإجمالي: ${formatEGP(total)}`;
+            window.open(`https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        async function handleMeasurementSubmit(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('req-name').value.trim(),
+                phone: document.getElementById('req-phone').value.trim(),
+                area: document.getElementById('req-area').value,
+                type: document.getElementById('req-type').value,
+                notes: document.getElementById('req-notes').value.trim()
+            };
+            if (typeof window.saveMeasurementToDB === 'function') {
+                await window.saveMeasurementToDB(payload).catch(() => {});
+            }
+            const msg = `طلب معاينة: ${payload.name} - ${payload.phone} - ${payload.area} - ${payload.type}`;
+            document.getElementById('success-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(msg)}`;
+            document.getElementById('form-success').classList.remove('hidden');
+            showToast('تم حفظ طلب المعاينة');
+        }
+
+        function applySiteConfigToDOM() {
+            const parts = siteConfig.heroTitle.split('—');
+            document.getElementById('hero-title').innerHTML = parts.length > 1
+                ? `${parts[0]}<span class="text-honey block mt-2">${parts[1]}</span>`
+                : siteConfig.heroTitle;
+            document.getElementById('hero-desc').textContent = siteConfig.heroDesc;
+            document.getElementById('top-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}`;
+            document.getElementById('float-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}`;
+        }
+
+        window.applyRemoteSiteConfig = (data) => {
+            siteConfig = { ...siteConfig, ...data };
+            if (Array.isArray(data.products) && data.products.length) {
+                products.splice(0, products.length, ...data.products);
+                renderProducts();
+            }
+            applySiteConfigToDOM();
+        };
+
+        function openAdminModal() {
+            const m = document.getElementById('admin-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            document.getElementById('admin-login-box').classList.toggle('hidden', isAdminUnlocked);
+            document.getElementById('admin-editor-box').classList.toggle('hidden', !isAdminUnlocked);
+            if (isAdminUnlocked) fillAdminEditor();
+        }
+
+        function closeAdminModal() {
+            const m = document.getElementById('admin-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function unlockAdminEditor() {
+            if (document.getElementById('admin-pass-input').value.trim() !== siteConfig.adminPass) {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+                return;
+            }
+            isAdminUnlocked = true;
+            document.getElementById('admin-btn-label').textContent = 'وضع التعديل نشط';
+            document.getElementById('admin-login-box').classList.add('hidden');
+            document.getElementById('admin-editor-box').classList.remove('hidden');
+            fillAdminEditor();
+        }
+
+        function fillAdminEditor() {
+            document.getElementById('edit-hero-title').value = siteConfig.heroTitle;
+            document.getElementById('edit-hero-desc').value = siteConfig.heroDesc;
+            document.getElementById('edit-wa-phone').value = siteConfig.whatsappPhone;
+            renderAdminProducts();
+        }
+
+        function renderAdminProducts() {
+            document.getElementById('admin-products-list').innerHTML = products.map((p, idx) => `
+                <div class="bg-white p-2.5 rounded-xl border border-walnut/10 grid grid-cols-12 gap-2 items-center">
+                    <input type="text" value="${p.name}" onchange="products[${idx}].name=this.value" class="col-span-6 px-2 py-1 rounded bg-cream text-xs font-bold">
+                    <input type="number" value="${p.price}" onchange="products[${idx}].price=Number(this.value)||0" class="col-span-4 px-2 py-1 rounded bg-cream text-xs font-black">
+                    <button onclick="products.splice(${idx},1);renderAdminProducts()" class="col-span-2 text-red-600 text-xs font-bold">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        function addNewProductRow() {
+            products.unshift({ id: Date.now(), name: 'منتج جديد', category: 'مطابخ', price: 25000, image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80' });
+            renderAdminProducts();
+        }
+
+        async function saveSiteSettings() {
+            siteConfig.heroTitle = document.getElementById('edit-hero-title').value.trim() || siteConfig.heroTitle;
+            siteConfig.heroDesc = document.getElementById('edit-hero-desc').value.trim() || siteConfig.heroDesc;
+            siteConfig.whatsappPhone = document.getElementById('edit-wa-phone').value.trim().replace(/\D/g, '') || siteConfig.whatsappPhone;
+            applySiteConfigToDOM();
+            renderProducts();
+            if (typeof window.saveSiteConfigToDB === 'function') {
+                await window.saveSiteConfigToDB({ ...siteConfig, products }).catch(() => {});
+            }
+            closeAdminModal();
+            showToast('تم حفظ التعديلات');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applySiteConfigToDOM();
+            renderProducts();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
