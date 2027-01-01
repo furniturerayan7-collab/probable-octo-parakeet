@@ -1,971 +1,285 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FURNITURE RAYAN | ريان للأثاث والمطابخ - سعر الورشة | تسليم فوري</title>
-    <meta name="description" content="ورشة الريان لتصميم وتنفيذ المطابخ والدريسنج روم وغرف النوم والأبواب والديكورات الخشبية في القاهرة والجيزة. رسم هندسي مجاني قبل التنفيذ.">
-    <meta name="theme-color" content="#3B281E">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="ورشة الريان | أثاث ومطابخ حسب الطلب">
-    <meta property="og:description" content="تصميم هندسي مجاني وتنفيذ مطابخ ودريسنج روم وغرف نوم وديكورات خشبية في القاهرة والجيزة.">
-    <meta property="og:url" content="https://furniturerayan7-collab.github.io/probable-octo-parakeet/">
+<!-- زر المفضلة في الهيدر -->
+<button type="button" id="openFavoritesBtn" style="padding:8px 14px;cursor:pointer;font-weight:bold;">
+  المفضلة (<span id="favoritesCountBadge">0</span>)
+</button>
 
-    <!-- Google Fonts: Cairo & Tajawal -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- طبقة التعتيم ونافذة المفضلة -->
+<div id="favoritesBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;"></div>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        if (window.tailwind) {
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        colors: {
-                            walnut: { DEFAULT: '#3B281E', light: '#543A2C', dark: '#261912' },
-                            charcoal: { DEFAULT: '#181818', light: '#2A2A2A' },
-                            cream: { DEFAULT: '#F8F6F2', dark: '#EFEBE3' },
-                            honey: { DEFAULT: '#C89D54', light: '#DFB772', dark: '#A67E3B' }
-                        },
-                        fontFamily: {
-                            cairo: ['Cairo', 'sans-serif'],
-                            tajawal: ['Tajawal', 'sans-serif'],
-                        }
-                    }
-                }
-            };
-        }
-    </script>
+<aside
+  id="rayanFavoritesDrawer"
+  dir="rtl"
+  aria-label="المنتجات المفضلة"
+  style="display:none;position:fixed;top:0;right:0;width:min(420px,100vw);height:100vh;background:#fff;z-index:1000;padding:18px;box-sizing:border-box;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.15);font-family:system-ui,sans-serif;"
+>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:12px;">
+    <h3 style="margin:0;">المفضلة</h3>
+    <button type="button" id="closeFavoritesBtn" style="padding:4px 10px;cursor:pointer;">✕</button>
+  </div>
 
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <div id="favoritesItemsList" style="margin:14px 0;display:grid;gap:10px;"></div>
 
-    <style>
-        body {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            background-color: #F8F6F2;
-            color: #181818;
-            overflow-x: hidden;
-        }
-        .glass-nav {
-            background: rgba(248, 246, 242, 0.92);
-            backdrop-filter: blur(12px);
-        }
-        .product-card:hover .product-img {
-            transform: scale(1.06);
-        }
-        .modal-backdrop {
-            background: rgba(24, 24, 24, 0.72);
-            backdrop-filter: blur(4px);
-        }
-        @keyframes waPulse {
-            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
-            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
-        }
-        .wa-float { animation: waPulse 2s infinite; }
-    </style>
-</head>
-<body class="antialiased">
+  <div id="favoritesEmptyState" style="display:none;padding:24px 8px;text-align:center;color:#555;">
+    <p style="margin:0 0 8px;">لا توجد منتجات محفوظة في المفضلة.</p>
+    <small>اضغط على «حفظ» في أي مطبخ أو دريسنج روم أو باب للرجوع إليه لاحقًا.</small>
+  </div>
 
-    <!-- Header -->
-    <header class="sticky top-0 z-40 glass-nav border-b border-walnut/10">
-        <div class="bg-charcoal text-cream text-xs py-1.5 px-4">
-            <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-                <div class="flex items-center gap-4">
-                    <span><i class="fa-solid fa-location-dot text-honey ml-1"></i> القاهرة والجيزة</span>
-                    <span class="hidden sm:inline"><i class="fa-solid fa-truck-fast text-honey ml-1"></i> تسليم فوري ومعاينة مجانية</span>
-                </div>
-                <a id="top-wa-link" href="https://wa.me/201090546262" target="_blank" class="flex items-center gap-1.5 hover:text-honey font-semibold">
-                    <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
-                    <span dir="ltr">01090546262</span>
-                </a>
+  <div id="favoritesActionsBox" style="border-top:1px solid #e5e7eb;padding-top:12px;display:grid;gap:8px;">
+    <button type="button" id="favoritesMoveToCartBtn" style="padding:10px;cursor:pointer;font-weight:bold;">
+      نقل الكل إلى سلة الطلبات
+    </button>
+    <button type="button" id="favoritesWhatsappBtn" style="padding:10px;cursor:pointer;">
+      إرسال المفضلة عبر واتساب
+    </button>
+    <button type="button" id="clearFavoritesBtn" style="padding:8px;cursor:pointer;background:transparent;border:1px solid #d1d5db;">
+      مسح المفضلة
+    </button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  const FAVORITES_STORAGE_KEY = "rayan_favorites_v1";
+  const RAYAN_WHATSAPP_NUMBER = "201090546262";
+
+  function normalizeFav(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const name = String(raw.name || raw.title || "").trim();
+    if (!name) return null;
+
+    const id = String(raw.id || raw.sku || name);
+    const rawPrice = raw.price ?? raw.salePrice ?? 0;
+    const price = Math.max(0, Number(String(rawPrice).replace(/[^\d.]/g, "")) || 0);
+    const material = String(raw.material || raw.finish || "").trim();
+    const category = String(raw.category || "").trim();
+    const image = String(raw.image || "").trim();
+
+    return { id, name, price, material, category, image };
+  }
+
+  function loadFavorites() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || "[]");
+      const clean = Array.isArray(parsed) ? parsed.map(normalizeFav).filter(Boolean) : [];
+      window.rayanFavorites = clean;
+      return clean;
+    } catch (_) {
+      window.rayanFavorites = [];
+      return [];
+    }
+  }
+
+  function saveFavorites(items) {
+    const clean = (Array.isArray(items) ? items : []).map(normalizeFav).filter(Boolean);
+    try {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(clean));
+    } catch (_) {}
+    window.rayanFavorites = clean;
+    window.dispatchEvent(new CustomEvent("rayan:favorites-updated", { detail: { items: clean } }));
+    return clean;
+  }
+
+  window.RayanFavoritesAPI = {
+    getItems: () => loadFavorites(),
+    has(id) {
+      return loadFavorites().some((item) => String(item.id) === String(id));
+    },
+    toggle(product) {
+      const normalized = normalizeFav(product);
+      if (!normalized) return loadFavorites();
+
+      const current = loadFavorites();
+      const exists = current.some((item) => String(item.id) === normalized.id);
+      const next = exists
+        ? current.filter((item) => String(item.id) !== normalized.id)
+        : [normalized, ...current];
+      return saveFavorites(next);
+    },
+    remove(id) {
+      return saveFavorites(loadFavorites().filter((item) => String(item.id) !== String(id)));
+    },
+    clear() {
+      return saveFavorites([]);
+    }
+  };
+
+  const drawer = document.getElementById("rayanFavoritesDrawer");
+  const backdrop = document.getElementById("favoritesBackdrop");
+  const openBtn = document.getElementById("openFavoritesBtn");
+  const closeBtn = document.getElementById("closeFavoritesBtn");
+  const listEl = document.getElementById("favoritesItemsList");
+  const emptyEl = document.getElementById("favoritesEmptyState");
+  const actionsEl = document.getElementById("favoritesActionsBox");
+  const badgeEl = document.getElementById("favoritesCountBadge");
+  const moveToCartBtn = document.getElementById("favoritesMoveToCartBtn");
+  const whatsappBtn = document.getElementById("favoritesWhatsappBtn");
+  const clearBtn = document.getElementById("clearFavoritesBtn");
+
+  function escapeHtml(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatEGP(value) {
+    return `${(Number(value) || 0).toLocaleString("ar-EG")} ج.م`;
+  }
+
+  function openFavorites() {
+    drawer.style.display = "block";
+    backdrop.style.display = "block";
+  }
+
+  function closeFavorites() {
+    drawer.style.display = "none";
+    backdrop.style.display = "none";
+  }
+
+  function syncCardFavoriteButtons() {
+    const items = window.RayanFavoritesAPI.getItems();
+    const ids = new Set(items.map((i) => String(i.id)));
+
+    document.querySelectorAll("[data-fav-toggle]").forEach((btn) => {
+      const id = String(btn.dataset.id || btn.dataset.name || "");
+      const active = ids.has(id);
+      btn.setAttribute("aria-pressed", String(active));
+      btn.dataset.favActive = active ? "1" : "0";
+      if (btn.dataset.favLabelActive || btn.dataset.favLabelDefault) {
+        btn.textContent = active
+          ? btn.dataset.favLabelActive || "محفوظ في المفضلة"
+          : btn.dataset.favLabelDefault || "حفظ في المفضلة";
+      }
+    });
+  }
+
+  function renderFavorites() {
+    const items = window.RayanFavoritesAPI.getItems();
+    badgeEl.textContent = String(items.length);
+
+    if (items.length === 0) {
+      listEl.innerHTML = "";
+      emptyEl.style.display = "block";
+      actionsEl.style.display = "none";
+      syncCardFavoriteButtons();
+      return;
+    }
+
+    emptyEl.style.display = "none";
+    actionsEl.style.display = "grid";
+
+    listEl.innerHTML = items
+      .map((item) => {
+        const priceText = item.price > 0 ? formatEGP(item.price) : "تسعير حسب المقاس";
+        const meta = [item.category, item.material].filter(Boolean).join(" • ");
+
+        return `
+          <div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;display:grid;gap:8px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-weight:bold;">${escapeHtml(item.name)}</div>
+                ${meta ? `<div style="font-size:12px;color:#666;">${escapeHtml(meta)}</div>` : ""}
+                <div style="font-size:13px;margin-top:4px;">${priceText}</div>
+              </div>
+              <button
+                type="button"
+                data-fav-remove="${escapeHtml(item.id)}"
+                style="border:none;background:transparent;color:#b91c1c;cursor:pointer;font-size:13px;"
+              >
+                إزالة
+              </button>
             </div>
-        </div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            <a href="#home" class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-walnut flex items-center justify-center border border-honey/40">
-                    <span class="text-honey font-black text-xl">FR</span>
-                </div>
-                <div>
-                    <span class="font-black text-lg sm:text-xl text-charcoal block leading-none">FURNITURE <span class="text-honey">RAYAN</span></span>
-                    <span class="text-[11px] font-bold text-walnut mt-1 block">سعر الورشة | تسليم فوري</span>
-                </div>
-            </a>
-
-            <nav class="hidden lg:flex items-center gap-7 font-bold text-sm text-charcoal">
-                <a href="#home" class="hover:text-honey">الرئيسية</a>
-                <a href="#services" class="hover:text-honey">خدماتنا</a>
-                <a href="#catalog" class="hover:text-honey">الأقسام</a>
-                <a href="#measurement" class="hover:text-honey">اطلب معاينة</a>
-                <a href="#contact" class="hover:text-honey">تواصل معنا</a>
-            </nav>
-
-            <div class="flex items-center gap-2.5">
-                <button onclick="openAdminModal()" class="inline-flex items-center gap-1.5 bg-cream hover:bg-honey/20 text-charcoal border border-walnut/20 text-xs font-extrabold px-3 py-2.5 rounded-xl">
-                    <i class="fa-solid fa-pen-to-square text-walnut"></i>
-                    <span id="admin-btn-label" class="hidden sm:inline">تعديل الصفحة</span>
-                </button>
-                <button onclick="toggleCart()" class="relative flex items-center gap-2 bg-honey/15 hover:bg-honey text-charcoal hover:text-white border border-honey/40 px-3.5 py-2.5 rounded-xl font-bold text-sm">
-                    <i class="fa-solid fa-bag-shopping"></i>
-                    <span id="cart-badge" class="w-5 h-5 rounded-full bg-walnut text-white text-[11px] font-extrabold flex items-center justify-center">0</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Hero -->
-    <section id="home" class="relative bg-charcoal text-white overflow-hidden">
-        <div class="absolute inset-0">
-            <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1920&q=85"
-                 alt="مطابخ مودرن ريان للأثاث"
-                 class="w-full h-full object-cover opacity-35"
-                 onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%233B281E%27/%3E%3Ctext x=%27400%27 y=%27310%27 fill=%27%23C89D54%27 font-size=%2738%27 font-family=%27sans-serif%27 text-anchor=%27middle%27%3EFURNITURE RAYAN%3C/text%3E%3C/svg%3E'">
-            <div class="absolute inset-0 bg-gradient-to-l from-charcoal via-charcoal/80 to-transparent"></div>
-        </div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-            <div class="max-w-2xl">
-                <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
-                    أثاث ومطابخ مودرن
-                    <span class="text-honey block mt-2">بسعر الورشة وتسليم فوري</span>
-                </h1>
-                <p id="hero-desc" class="text-cream/85 text-base sm:text-lg leading-relaxed mb-8 font-medium">
-                    ورشة الريان تنفذ تصميمك حسب المقاس، مع رسم هندسي مجاني قبل التنفيذ. مطابخ ودريسنج روم وغرف نوم وأبواب وديكورات خشبية في القاهرة والجيزة.
-                </p>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="#catalog" class="bg-honey hover:bg-honey-dark text-charcoal font-extrabold px-6 py-3.5 rounded-xl text-sm sm:text-base">تصفح المنتجات</a>
-                    <a href="#measurement" class="bg-cream/10 hover:bg-cream/20 border border-cream/30 text-white font-bold px-6 py-3.5 rounded-xl text-sm sm:text-base">اطلب معاينة مجانية</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Services -->
-    <section id="services" class="bg-white border-y border-walnut/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
-            <div class="max-w-3xl mx-auto text-center mb-8">
-                <span class="text-sm font-extrabold text-honey">ورشة الريان</span>
-                <h2 class="text-2xl sm:text-3xl font-black text-charcoal mt-2">تصميمك يتنفذ على مقاسك</h2>
-                <p class="text-sm sm:text-base text-walnut/80 mt-3 leading-7">رسم هندسي مجاني قبل التنفيذ، وتصنيع حسب المساحة والخامة التي تختارها. نخدم القاهرة والجيزة.</p>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-                <div class="rounded-2xl bg-cream p-4 sm:p-5"><i class="fa-solid fa-kitchen-set text-honey text-xl"></i><h3 class="font-black mt-3">مطابخ</h3></div>
-                <div class="rounded-2xl bg-cream p-4 sm:p-5"><i class="fa-solid fa-door-open text-honey text-xl"></i><h3 class="font-black mt-3">دريسنج روم</h3></div>
-                <div class="rounded-2xl bg-cream p-4 sm:p-5"><i class="fa-solid fa-bed text-honey text-xl"></i><h3 class="font-black mt-3">غرف نوم</h3></div>
-                <div class="rounded-2xl bg-cream p-4 sm:p-5"><i class="fa-solid fa-door-closed text-honey text-xl"></i><h3 class="font-black mt-3">أبواب داخلية وفواصل</h3></div>
-                <div class="rounded-2xl bg-cream p-4 sm:p-5"><i class="fa-solid fa-border-all text-honey text-xl"></i><h3 class="font-black mt-3">تجاليد خشبية صناعي وطبيعي</h3></div>
-                <div class="rounded-2xl bg-cream p-4 sm:p-5"><i class="fa-solid fa-couch text-honey text-xl"></i><h3 class="font-black mt-3">ديكورات منزلية</h3></div>
-            </div>
-            <p class="text-center text-xs text-walnut/70 mt-5">السعر النهائي يتحدد بعد معرفة المقاسات والخامات والتفاصيل المطلوبة.</p>
-        </div>
-    </section>
-
-    <!-- Catalog -->
-    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div class="text-center mb-8">
-            <h2 class="text-2xl sm:text-3xl font-black text-charcoal">منتجات وأفكار من ورشة الريان</h2>
-            <p class="text-sm text-walnut/75 mt-2">الصور الحالية استرشادية وليست صور تنفيذ الورشة. الأسعار مبدئية، والسعر النهائي حسب المقاس والخامات والتصميم.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-walnut/10 mb-8 space-y-4">
-            <div id="category-tabs" class="flex flex-wrap items-center gap-2" aria-label="تصنيف المنتجات"></div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-xs text-walnut/70">رتّب المنتجات أو احفظ المفضلة للرجوع إليها لاحقًا.</p>
-                <button id="favorites-filter" type="button" aria-pressed="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal">
-                    <i class="fa-regular fa-heart ml-1"></i>المفضلة <span id="favorites-count">0</span>
-                </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <input type="search" id="search-input" aria-label="ابحث في المنتجات" placeholder="ابحث بالاسم أو الخامة..."
-                       class="w-full px-4 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                <select id="sort-select" aria-label="ترتيب المنتجات" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                    <option value="featured">الترتيب الافتراضي</option>
-                    <option value="price-asc">السعر: من الأقل للأعلى</option>
-                    <option value="price-desc">السعر: من الأعلى للأقل</option>
-                    <option value="name">الاسم: أ إلى ي</option>
-                </select>
-                <input type="number" id="price-min" min="0" inputmode="numeric" aria-label="أقل سعر" placeholder="أقل سعر (ج.م)"
-                       class="w-full px-4 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                <input type="number" id="price-max" min="0" inputmode="numeric" aria-label="أعلى سعر" placeholder="أعلى سعر (ج.م)"
-                       class="w-full px-4 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-            </div>
-        </div>
-        <p id="product-results" class="text-sm font-bold text-walnut/75 mb-4" aria-live="polite"></p>
-        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
-        <div class="text-center mt-8">
-            <button id="load-more-products" type="button" class="hidden bg-walnut hover:bg-charcoal text-white font-extrabold px-7 py-3 rounded-xl">عرض المزيد</button>
-        </div>
-    </section>
-
-    <!-- Measurement Form -->
-    <section id="measurement" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div class="bg-white rounded-3xl shadow-xl border border-walnut/10 p-8 sm:p-12 max-w-3xl mx-auto">
-            <h2 class="text-2xl sm:text-3xl font-black text-charcoal mb-2">اطلب معاينة مجانية أو عرض سعر</h2>
-            <p class="text-sm text-walnut/75 mb-6">سجل بياناتك وسيتم إرسال الطلب وحفظه في قاعدة البيانات (عند تفعيل مفاتيح Firebase).</p>
-            <form id="measurement-form" onsubmit="handleMeasurementSubmit(event)" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <input type="text" id="req-name" required placeholder="الاسم بالكامل *" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                    <input type="tel" id="req-phone" required placeholder="رقم الموبايل *" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <select id="req-area" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                        <option value="القاهرة">القاهرة</option>
-                        <option value="الجيزة">الجيزة</option>
-                    </select>
-                    <select id="req-type" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold">
-                        <option value="مطبخ">مطبخ عمولة</option>
-                        <option value="دريسنج روم">دريسنج روم</option>
-                        <option value="غرفة نوم">غرفة نوم</option>
-                        <option value="باب عمولة">باب عمولة</option>
-                        <option value="جزامة">جزامة</option>
-                        <option value="فواصل وتجاليد خشبية">فواصل وتجاليد خشبية</option>
-                        <option value="ديكورات منزلية">ديكورات منزلية</option>
-                    </select>
-                </div>
-                <textarea id="req-notes" rows="3" placeholder="ملاحظات أو مقاسات تقريبية" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold"></textarea>
-                <button type="submit" class="w-full bg-walnut hover:bg-charcoal text-white font-extrabold py-3.5 rounded-xl">تأكيد طلب المعاينة</button>
-            </form>
-            <div id="form-success" class="hidden mt-5 p-4 rounded-2xl bg-green-50 border border-green-200 text-green-900 text-sm font-bold">
-                بيانات طلبك جاهزة. اضغط لإرسالها وتأكيدها عبر واتساب:
-                <a id="success-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="underline text-green-700">إرسال الطلب على واتساب</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer id="contact" class="bg-charcoal text-white py-10 border-t-4 border-honey text-center text-sm">
-        <div class="max-w-4xl mx-auto px-4 space-y-4">
-            <p class="font-black text-lg">ورشة الريان | FURNITURE RAYAN</p>
-            <p class="text-cream/80">مطابخ، دريسنج روم، غرف نوم، أبواب داخلية، فواصل، تجاليد خشبية وديكورات منزلية — القاهرة والجيزة.</p>
-            <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 font-bold">
-                <a href="https://wa.me/201090546262" target="_blank" rel="noopener noreferrer" class="hover:text-honey"><i class="fa-brands fa-whatsapp text-green-400 ml-1"></i><span dir="ltr">01090546262</span></a>
-                <a href="https://wa.me/20127232491" target="_blank" rel="noopener noreferrer" class="hover:text-honey"><i class="fa-brands fa-whatsapp text-green-400 ml-1"></i><span dir="ltr">01272320491</span></a>
-                <a href="https://t.me/FurnitureRayan" target="_blank" rel="noopener noreferrer" class="hover:text-honey"><i class="fa-brands fa-telegram text-sky-400 ml-1"></i>تيليجرام</a>
-                <a href="https://www.tiktok.com/@furniture.rayan2023?_r=1&_t=ZS-9BQzOC5Hw1d" target="_blank" rel="noopener noreferrer" class="hover:text-honey"><i class="fa-brands fa-tiktok ml-1"></i>تيك توك</a>
-                <a href="https://www.facebook.com/share/1BtZdzx8VV/" target="_blank" rel="noopener noreferrer" class="hover:text-honey"><i class="fa-brands fa-facebook text-blue-400 ml-1"></i>فيسبوك</a>
-            </div>
-            <p class="text-xs text-cream/60">لأن كل قطعة تُنفذ حسب الطلب، يتم تأكيد السعر بعد تحديد المقاسات والخامات.</p>
-        </div>
-    </footer>
-
-    <!-- Cart Drawer -->
-    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="toggleCart()" class="absolute inset-0 modal-backdrop"></div>
-        <div class="absolute top-0 left-0 h-full w-full max-w-md bg-cream shadow-2xl flex flex-col justify-between">
-            <div class="bg-charcoal text-white p-5 flex items-center justify-between">
-                <h3 class="font-black">سلة الطلبات</h3>
-                <button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-white/10"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-            <div class="bg-white border-t border-walnut/10 p-5 space-y-3">
-                <div class="flex justify-between font-black">
-                    <span>الإجمالي التقديري:</span>
-                    <span id="cart-total">0 ج.م</span>
-                </div>
-                <button onclick="checkoutWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 rounded-xl">إتمام الطلب عبر واتساب</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Product Details Modal -->
-    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
-        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto relative">
-            <button type="button" onclick="closeProductDetails()" aria-label="إغلاق" class="absolute top-3 left-3 z-10 w-10 h-10 rounded-full bg-white/90 shadow"><i class="fa-solid fa-xmark"></i></button>
-            <img id="product-modal-image" src="" alt="" class="w-full h-64 sm:h-80 object-cover bg-cream">
-            <div class="p-6 sm:p-8">
-                <span id="product-modal-category" class="text-sm font-extrabold text-honey"></span>
-                <h2 id="product-modal-title" class="text-2xl font-black text-charcoal mt-1"></h2>
-                <p id="product-modal-material" class="text-sm font-bold text-walnut mt-3"></p>
-                <p id="product-modal-description" class="text-sm leading-7 text-charcoal/80 mt-3"></p>
-                <div class="flex flex-wrap items-center justify-between gap-4 border-t border-walnut/10 mt-5 pt-5">
-                    <span id="product-modal-price" class="font-black text-xl text-walnut"></span>
-                    <button id="product-modal-add" type="button" class="bg-walnut hover:bg-charcoal text-white font-extrabold px-6 py-3 rounded-xl">أضف للسلة</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Admin Modal -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
-            <button onclick="closeAdminModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-cream"><i class="fa-solid fa-xmark"></i></button>
-            <div id="admin-login-box" class="space-y-4 text-center py-4">
-                <h3 class="text-xl font-black">دخول وضع تعديل الصفحة</h3>
-                <input type="password" id="admin-pass-input" placeholder="كلمة المرور (rayan2026)" class="w-full px-4 py-3 rounded-xl bg-cream border border-walnut/20 text-center font-bold">
-                <p id="admin-login-error" class="hidden text-xs text-red-600 font-bold">كلمة المرور غير صحيحة.</p>
-                <button onclick="unlockAdminEditor()" class="w-full bg-walnut text-white font-extrabold py-3 rounded-xl">تفعيل التعديل</button>
-            </div>
-            <div id="admin-editor-box" class="hidden space-y-4">
-                <h3 class="text-lg font-black">تعديل المحتوى والمنتجات</h3>
-                <p class="text-xs leading-6 text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">الحفظ من هذه اللوحة على هذا الجهاز فقط ما لم يتم ربط قاعدة بيانات Firebase. المنتجات التي تريد عرضها لكل الزوار يجب نشرها ضمن ملفات الموقع أو مزامنتها بقاعدة البيانات.</p>
-                <input type="text" id="edit-hero-title" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-bold" placeholder="عنوان الهيرو">
-                <textarea id="edit-hero-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-semibold" placeholder="وصف الهيرو"></textarea>
-                <input type="text" id="edit-wa-phone" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-walnut/15 text-sm font-bold" placeholder="201090546262">
-                <div class="bg-cream p-3 rounded-xl space-y-2">
-                    <p class="text-xs font-bold text-walnut">استيراد CSV: الأعمدة المطلوبة name,category,price؛ والاختيارية image,description,material.</p>
-                    <div class="flex flex-wrap gap-2 items-center">
-                        <input type="file" id="products-csv-input" accept=".csv,text/csv" class="min-w-0 flex-1 text-xs">
-                        <button type="button" onclick="exportProductsCsv()" class="bg-white border border-walnut/20 text-charcoal text-xs font-extrabold px-3 py-2 rounded-lg">تصدير CSV</button>
-                    </div>
-                    <p class="text-[11px] text-walnut/75">الاستيراد يضيف المنتجات للكتالوج الحالي. الأعمدة الاختيارية: image, description, material, salePrice, badge. اجعل badge مثل: جديد، الأكثر طلبًا. احفظ الملف بترميز UTF-8.</p>
-                </div>
-                <div id="admin-products-list" class="space-y-2 max-h-96 overflow-y-auto bg-cream p-3 rounded-xl"></div>
-                <div class="flex gap-2">
-                    <button onclick="addNewProductRow()" class="bg-walnut text-white text-xs font-extrabold px-3 py-2 rounded-lg">+ إضافة منتج</button>
-                    <button onclick="saveSiteSettings()" class="flex-1 bg-green-600 text-white text-sm font-extrabold py-2.5 rounded-xl">حفظ التعديلات</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Floating WhatsApp -->
-    <a id="float-wa-link" href="https://wa.me/201090546262" target="_blank" class="wa-float fixed bottom-6 right-6 z-40 w-14 h-14 bg-green-500 text-white rounded-full flex items-center justify-center text-3xl shadow-xl">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
-
-    <!-- Toast -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
-        <div id="toast-msg" class="bg-charcoal text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-xl"></div>
-    </div>
-
-    <!-- Firebase Module (Ready for PRODUCTION_FIREBASE_CONFIG) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const PRODUCTION_FIREBASE_CONFIG = null; // ضع كائن firebaseConfig هنا عند الربط السحابي
-        const PRODUCTION_APP_ID = 'furniture-rayan-prod';
-
-        let db = null;
-        let dbReady = false;
-
-        async function initDatabase() {
-            const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : PRODUCTION_FIREBASE_CONFIG;
-            if (!rawConfig) return;
-            const cfg = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-            const appId = typeof __app_id !== 'undefined' ? __app_id : PRODUCTION_APP_ID;
-            const app = initializeApp(cfg);
-            const auth = getAuth(app);
-            db = getFirestore(app);
-            await signInAnonymously(auth);
-            dbReady = true;
-
-            const cfgDoc = doc(db, 'artifacts', appId, 'public', 'data', 'site_config', 'main');
-            onSnapshot(cfgDoc, (snap) => {
-                if (snap.exists() && typeof window.applyRemoteSiteConfig === 'function') {
-                    window.applyRemoteSiteConfig(snap.data());
-                }
-            });
-
-            window.saveMeasurementToDB = async (payload) => {
-                if (!dbReady) return;
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'measurement_requests'), {
-                    ...payload,
-                    createdAt: serverTimestamp()
-                });
-            };
-
-            window.saveOrderToDB = async (payload) => {
-                if (!dbReady) return;
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), {
-                    ...payload,
-                    createdAt: serverTimestamp()
-                });
-            };
-
-            window.saveSiteConfigToDB = async (payload) => {
-                if (!dbReady) return false;
-                await setDoc(cfgDoc, { ...payload, updatedAt: serverTimestamp() }, { merge: true });
-                return true;
-            };
-        }
-
-        initDatabase().catch(() => {});
-    </script>
-
-    <!-- App Logic -->
-    <script>
-        const defaultProducts = [
-            { id: 1, name: 'مطبخ مودرن اوف وايت لامع وبني جوزي', category: 'مطابخ', price: 38500, material: 'MDF مقاوم للرطوبة', description: 'تصميم مودرن بألوان هادئة، مع إمكانية تعديل المقاسات والتقسيم حسب مساحة مطبخك.', image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80' },
-            { id: 2, name: 'مطبخ اكليرك فانيليا لاتيه فاخر', category: 'مطابخ', price: 44000, material: 'أكليرك', description: 'مطبخ بواجهة لامعة وتشطيب أنيق. السعر تقديري ويختلف حسب المقاس والخامات المختارة.', image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=800&q=80' },
-            { id: 3, name: 'دريسنج روم زجاج عسلي بإطار أسود', category: 'دريسنج روم', price: 32000, material: 'زجاج وإطار أسود', description: 'وحدة دريسنج عملية بأرفف ومساحات تخزين قابلة للتخصيص حسب احتياجك.', image: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=800&q=80' },
-            { id: 4, name: 'غرفة نوم مودرن قشرة أرو بالكامل', category: 'غرف نوم', price: 48000, material: 'قشرة أرو', description: 'غرفة نوم مودرن بتشطيب قشرة الأرو. تواصل معنا لتأكيد المكونات والمقاسات والسعر النهائي.', image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=80' },
-            { id: 5, name: 'باب عمولة HPL مودرن', category: 'أبواب عمولة', price: 6800, material: 'HPL', description: 'باب بتصميم مودرن، متاح بألوان ومقاسات مختلفة حسب الطلب.', image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80' },
-            { id: 6, name: 'جزامة مودرن متعددة الأدوار', category: 'جزامات', price: 6200, material: 'خشب MDF', description: 'تصميم عملي متعدد الأدوار للمساعدة في تنظيم الأحذية وتوفير المساحة.', image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=800&q=80' }
-        ];
-        const fallbackImage = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%233B281E%27/%3E%3Ctext x=%27400%27 y=%27310%27 fill=%27%23C89D54%27 font-size=%2738%27 font-family=%27sans-serif%27 text-anchor=%27middle%27%3EFURNITURE RAYAN%3C/text%3E%3C/svg%3E";
-        let products = defaultProducts.map((product, index) => normalizeProduct(product, index));
-
-        let currentCategory = 'all';
-        let searchQuery = '';
-        let sortMode = 'featured';
-        let visibleProductCount = 9;
-        let showFavoritesOnly = false;
-        let favoriteProducts = new Set();
-        const productsPerPage = 9;
-        let cart = [];
-        let isAdminUnlocked = false;
-        let siteConfig = {
-            heroTitle: 'أثاث ومطابخ مودرن — بسعر الورشة وتسليم فوري',
-            heroDesc: 'ورشة الريان تنفذ تصميمك حسب المقاس، مع رسم هندسي مجاني قبل التنفيذ. مطابخ ودريسنج روم وغرف نوم وأبواب وديكورات خشبية في القاهرة والجيزة.',
-            whatsappPhone: '201090546262',
-            adminPass: 'rayan2026'
-        };
-
-        const formatEGP = (n) => Number(n).toLocaleString('ar-EG') + ' ج.م';
-
-        function escapeHTML(value) {
-            return String(value ?? '').replace(/[&<>"']/g, char => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[char]);
-        }
-
-        function safeImageUrl(value) {
-            try {
-                const url = new URL(String(value || ''), window.location.href);
-                return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
-            } catch {
-                return '';
-            }
-        }
-
-        function normalizeProduct(product, index) {
-            const name = String(product.name || '').trim();
-            const category = String(product.category || '').trim();
-            const price = Number(product.price);
-            const id = String(product.id ?? `product-${index + 1}`).replace(/[^a-zA-Z0-9_-]/g, '') || `product-${index + 1}`;
-            return {
-                id,
-                name,
-                category,
-                price: Number.isFinite(price) && price >= 0 ? price : 0,
-                salePrice: product.salePrice !== '' && product.salePrice !== null && product.salePrice !== undefined
-                    && Number.isFinite(Number(product.salePrice)) && Number(product.salePrice) >= 0 && Number(product.salePrice) < price
-                    ? Number(product.salePrice)
-                    : null,
-                image: safeImageUrl(product.image),
-                material: String(product.material || '').trim(),
-                description: String(product.description || '').trim(),
-                badge: String(product.badge || '').trim()
-            };
-        }
-
-        function readLocalSiteConfig() {
-            try {
-                const saved = JSON.parse(localStorage.getItem('rayan-site-config') || 'null');
-                if (saved && typeof saved === 'object') {
-                    siteConfig = { ...siteConfig, ...saved };
-                    if (Array.isArray(saved.products)) {
-                        products = saved.products.map((product, index) => normalizeProduct(product, index))
-                            .filter(product => product.name && product.category);
-                    }
-                }
-                const favorites = JSON.parse(localStorage.getItem('rayan-favorites') || '[]');
-                if (Array.isArray(favorites)) favoriteProducts = new Set(favorites.map(String));
-                const savedCart = JSON.parse(localStorage.getItem('rayan-cart') || '[]');
-                if (Array.isArray(savedCart)) {
-                    cart = savedCart.filter(item => item && products.some(product => product.id === String(item.id)))
-                        .map(item => {
-                            const product = products.find(candidate => candidate.id === String(item.id));
-                            const qty = Number(item.qty);
-                            return { ...product, price: product.salePrice || product.price, qty: Number.isInteger(qty) && qty > 0 ? qty : 1 };
-                        });
-                }
-            } catch {
-                showToast('تعذر تحميل التعديلات المحفوظة على هذا الجهاز');
-            }
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            t.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
-        }
-
-        function renderProducts() {
-            const grid = document.getElementById('products-grid');
-            const minPriceValue = document.getElementById('price-min').value;
-            const maxPriceValue = document.getElementById('price-max').value;
-            const minPrice = minPriceValue === '' ? null : Number(minPriceValue);
-            const maxPrice = maxPriceValue === '' ? null : Number(maxPriceValue);
-            const favoriteCount = products.filter(product => favoriteProducts.has(product.id)).length;
-            document.getElementById('favorites-count').textContent = favoriteCount;
-            document.getElementById('favorites-filter').setAttribute('aria-pressed', String(showFavoritesOnly));
-            document.getElementById('favorites-filter').className = `px-4 py-2 rounded-xl text-sm font-bold ${showFavoritesOnly ? 'bg-walnut text-white' : 'bg-cream text-charcoal'}`;
-            const list = products.filter(p => {
-                const okCat = currentCategory === 'all' || p.category === currentCategory;
-                const q = searchQuery.trim().toLowerCase();
-                const searchText = `${p.name} ${p.category} ${p.material} ${p.description}`.toLowerCase();
-                const okSearch = !q || searchText.includes(q);
-                const okMin = minPrice === null || (Number.isFinite(minPrice) && p.price >= minPrice);
-                const okMax = maxPrice === null || (Number.isFinite(maxPrice) && p.price <= maxPrice);
-                const okFavorite = !showFavoritesOnly || favoriteProducts.has(p.id);
-                return okCat && okSearch && okMin && okMax && okFavorite;
-            });
-            if (sortMode === 'price-asc') list.sort((a, b) => a.price - b.price);
-            if (sortMode === 'price-desc') list.sort((a, b) => b.price - a.price);
-            if (sortMode === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-            const visible = list.slice(0, visibleProductCount);
-            document.getElementById('product-results').textContent = list.length
-                ? `عرض ${Math.min(visibleProductCount, list.length)} من ${list.length} منتج`
-                : 'لا توجد منتجات مطابقة لبحثك.';
-            const loadMore = document.getElementById('load-more-products');
-            loadMore.classList.toggle('hidden', visible.length >= list.length);
-            grid.innerHTML = visible.map(p => `
-                <article class="product-card bg-white rounded-3xl overflow-hidden border border-walnut/10 shadow-sm flex flex-col">
-                    <div class="h-52 overflow-hidden bg-cream-dark relative">
-                        <img src="${escapeHTML(p.image || fallbackImage)}" alt="${escapeHTML(p.name)}" loading="lazy" class="product-img w-full h-full object-cover transition-transform duration-500" onerror="this.onerror=null;this.src='${fallbackImage}'">
-                        <div class="absolute top-3 right-3 flex flex-wrap gap-2">
-                            ${p.badge ? `<span class="bg-honey text-charcoal text-[11px] font-black px-2.5 py-1 rounded-full">${escapeHTML(p.badge)}</span>` : ''}
-                            ${p.salePrice ? '<span class="bg-red-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full">عرض خاص</span>' : ''}
-                        </div>
-                        <button type="button" aria-label="${favoriteProducts.has(p.id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" aria-pressed="${favoriteProducts.has(p.id)}" onclick="toggleFavorite('${p.id}')" class="absolute top-3 left-3 w-10 h-10 rounded-full bg-white/95 text-red-600 shadow flex items-center justify-center">
-                            <i class="${favoriteProducts.has(p.id) ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-                        </button>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                            <span class="text-xs font-extrabold text-honey">${escapeHTML(p.category)}</span>
-                            <h3 class="font-black text-base text-charcoal mt-1 mb-2">${escapeHTML(p.name)}</h3>
-                            <p class="text-xs text-walnut/75 mb-3">${escapeHTML(p.material || 'خامات حسب الطلب')}</p>
-                        </div>
-                        <div class="pt-3 border-t border-walnut/10">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-black text-walnut">
-                                    <span class="block text-[10px] font-semibold text-walnut/60">سعر مبدئي</span>
-                                    ${p.salePrice ? `<span class="text-red-700">${formatEGP(p.salePrice)}</span><del class="block text-xs text-walnut/50">${formatEGP(p.price)}</del>` : formatEGP(p.price)}
-                                </span>
-                                <button onclick="addToCart('${p.id}')" class="bg-walnut hover:bg-charcoal text-white text-xs font-extrabold px-4 py-2 rounded-xl">أضف للسلة</button>
-                            </div>
-                            <div class="flex items-center justify-between gap-2 mt-3">
-                                <button type="button" onclick="openProductDetails('${p.id}')" class="text-walnut hover:text-honey text-xs font-bold">تفاصيل المنتج</button>
-                                <button type="button" onclick="askAboutProduct('${p.id}')" class="text-green-700 hover:text-green-800 text-xs font-bold"><i class="fa-brands fa-whatsapp ml-1"></i>اسأل عن المنتج</button>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
-            renderCategoryTabs();
-        }
-
-        function renderCategoryTabs() {
-            const categories = [...new Set(products.map(product => product.category).filter(Boolean))];
-            const tabs = document.getElementById('category-tabs');
-            if (currentCategory !== 'all' && !categories.includes(currentCategory)) currentCategory = 'all';
-            tabs.innerHTML = [{ label: 'الكل', value: 'all' }, ...categories.map(category => ({ label: category, value: category }))]
-                .map(category => `
-                    <button type="button" data-category="${escapeHTML(category.value)}" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold ${currentCategory === category.value ? 'bg-walnut text-white' : 'bg-cream text-charcoal'}">
-                        ${escapeHTML(category.label)}
-                    </button>
-                `).join('');
-            tabs.querySelectorAll('.filter-btn').forEach(button => {
-                button.addEventListener('click', () => {
-                    currentCategory = button.dataset.category;
-                    visibleProductCount = productsPerPage;
-                    renderProducts();
-                });
-            });
-        }
-
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            searchQuery = e.target.value;
-            visibleProductCount = productsPerPage;
-            renderProducts();
-        });
-
-        document.getElementById('sort-select').addEventListener('change', (e) => {
-            sortMode = e.target.value;
-            visibleProductCount = productsPerPage;
-            renderProducts();
-        });
-
-        ['price-min', 'price-max'].forEach(id => {
-            document.getElementById(id).addEventListener('input', () => {
-                visibleProductCount = productsPerPage;
-                renderProducts();
-            });
-        });
-
-        document.getElementById('load-more-products').addEventListener('click', () => {
-            visibleProductCount += productsPerPage;
-            renderProducts();
-        });
-
-        document.getElementById('favorites-filter').addEventListener('click', () => {
-            showFavoritesOnly = !showFavoritesOnly;
-            visibleProductCount = productsPerPage;
-            renderProducts();
-        });
-
-        function toggleFavorite(id) {
-            const productId = String(id);
-            if (favoriteProducts.has(productId)) favoriteProducts.delete(productId);
-            else favoriteProducts.add(productId);
-            try {
-                localStorage.setItem('rayan-favorites', JSON.stringify([...favoriteProducts]));
-            } catch (error) {
-                console.error('Could not save favorites on this device.', error);
-                showToast('تعذر حفظ المفضلة على هذا الجهاز.');
-            }
-            renderProducts();
-        }
-
-        function askAboutProduct(id) {
-            const product = products.find(item => item.id === String(id));
-            if (!product) return;
-            const message = `السلام عليكم، أريد الاستفسار عن: ${product.name} - السعر الاسترشادي ${formatEGP(product.salePrice || product.price)}.`;
-            window.open(`https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
-        }
-
-        function openProductDetails(id) {
-            const product = products.find(item => item.id === String(id));
-            if (!product) return;
-            document.getElementById('product-modal-image').src = product.image || fallbackImage;
-            document.getElementById('product-modal-image').alt = product.name;
-            document.getElementById('product-modal-category').textContent = product.category;
-            document.getElementById('product-modal-title').textContent = product.name;
-            document.getElementById('product-modal-material').textContent = product.material ? `الخامة: ${product.material}` : '';
-            document.getElementById('product-modal-description').textContent = product.description || 'تواصل معنا لمعرفة التفاصيل والمقاسات المتاحة.';
-            document.getElementById('product-modal-price').textContent = product.salePrice
-                ? `${formatEGP(product.salePrice)} (بدلًا من ${formatEGP(product.price)}) — سعر مبدئي`
-                : `${formatEGP(product.price)} — سعر مبدئي`;
-            document.getElementById('product-modal-add').onclick = () => addToCart(product.id);
-            const modal = document.getElementById('product-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeProductDetails() {
-            const modal = document.getElementById('product-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('product-modal').addEventListener('click', (event) => {
-            if (event.target.id === 'product-modal') closeProductDetails();
-        });
-
-        function addToCart(id) {
-            const p = products.find(x => x.id === String(id));
-            if (!p) return;
-            const cartPrice = p.salePrice || p.price;
-            const found = cart.find(x => x.id === p.id);
-            if (found) found.qty += 1;
-            else cart.push({ ...p, price: cartPrice, qty: 1 });
-            updateCartUI();
-            showToast('تمت الإضافة للسلة');
-        }
-
-        function updateCartUI() {
-            try {
-                localStorage.setItem('rayan-cart', JSON.stringify(cart));
-            } catch (error) {
-                console.error('Could not save the cart on this device.', error);
-            }
-            document.getElementById('cart-badge').textContent = cart.reduce((s, i) => s + i.qty, 0);
-            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            document.getElementById('cart-total').textContent = formatEGP(total);
-            document.getElementById('cart-items').innerHTML = cart.length ? cart.map((i, idx) => `
-                <div class="bg-white p-3 rounded-xl border border-walnut/10 flex items-center justify-between gap-2">
-                    <div>
-                        <p class="font-bold text-xs">${escapeHTML(i.name)}</p>
-                        <p class="text-[11px] text-walnut">${formatEGP(i.price)} × ${i.qty}</p>
-                    </div>
-                    <button onclick="cart.splice(${idx},1);updateCartUI()" class="text-red-600 text-xs font-bold">حذف</button>
-                </div>
-            `).join('') : '<p class="text-center text-sm text-walnut/70 py-10">السلة فارغة</p>';
-        }
-
-        function toggleCart() {
-            document.getElementById('cart-drawer').classList.toggle('hidden');
-        }
-
-        async function checkoutWhatsApp() {
-            if (!cart.length) return showToast('السلة فارغة');
-            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            if (typeof window.saveOrderToDB === 'function') {
-                await window.saveOrderToDB({ items: cart, total }).catch(() => {});
-            }
-            const lines = cart.map((i, n) => `${n + 1}. ${i.name} (${i.qty}) - ${formatEGP(i.price * i.qty)}`).join('\n');
-            const msg = `مرحباً FURNITURE RAYAN، طلبي:\n${lines}\nالإجمالي: ${formatEGP(total)}`;
-            window.open(`https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-        }
-
-        async function handleMeasurementSubmit(e) {
-            e.preventDefault();
-            const payload = {
-                name: document.getElementById('req-name').value.trim(),
-                phone: document.getElementById('req-phone').value.trim(),
-                area: document.getElementById('req-area').value,
-                type: document.getElementById('req-type').value,
-                notes: document.getElementById('req-notes').value.trim()
-            };
-            if (typeof window.saveMeasurementToDB === 'function') {
-                await window.saveMeasurementToDB(payload).catch(() => {});
-            }
-            const msg = `طلب معاينة: ${payload.name} - ${payload.phone} - ${payload.area} - ${payload.type}`;
-            document.getElementById('success-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(msg)}`;
-            document.getElementById('form-success').classList.remove('hidden');
-            showToast('طلبك جاهز للإرسال عبر واتساب');
-        }
-
-        function applySiteConfigToDOM() {
-            const parts = siteConfig.heroTitle.split('—');
-            const title = document.getElementById('hero-title');
-            title.replaceChildren();
-            if (parts.length > 1) {
-                title.append(document.createTextNode(parts[0]));
-                const highlight = document.createElement('span');
-                highlight.className = 'text-honey block mt-2';
-                highlight.textContent = parts.slice(1).join('—');
-                title.append(highlight);
-            } else {
-                title.textContent = siteConfig.heroTitle;
-            }
-            document.getElementById('hero-desc').textContent = siteConfig.heroDesc;
-            document.getElementById('top-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}`;
-            document.getElementById('float-wa-link').href = `https://wa.me/${siteConfig.whatsappPhone}`;
-        }
-
-        window.applyRemoteSiteConfig = (data) => {
-            siteConfig = { ...siteConfig, ...data };
-            if (Array.isArray(data.products)) {
-                products = data.products.map((product, index) => normalizeProduct(product, index))
-                    .filter(product => product.name && product.category);
-                renderProducts();
-            }
-            applySiteConfigToDOM();
-        };
-
-        function openAdminModal() {
-            const m = document.getElementById('admin-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            document.getElementById('admin-login-box').classList.toggle('hidden', isAdminUnlocked);
-            document.getElementById('admin-editor-box').classList.toggle('hidden', !isAdminUnlocked);
-            if (isAdminUnlocked) fillAdminEditor();
-        }
-
-        function closeAdminModal() {
-            const m = document.getElementById('admin-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function unlockAdminEditor() {
-            if (document.getElementById('admin-pass-input').value.trim() !== siteConfig.adminPass) {
-                document.getElementById('admin-login-error').classList.remove('hidden');
-                return;
-            }
-            isAdminUnlocked = true;
-            document.getElementById('admin-btn-label').textContent = 'وضع التعديل نشط';
-            document.getElementById('admin-login-box').classList.add('hidden');
-            document.getElementById('admin-editor-box').classList.remove('hidden');
-            fillAdminEditor();
-        }
-
-        function fillAdminEditor() {
-            document.getElementById('edit-hero-title').value = siteConfig.heroTitle;
-            document.getElementById('edit-hero-desc').value = siteConfig.heroDesc;
-            document.getElementById('edit-wa-phone').value = siteConfig.whatsappPhone;
-            renderAdminProducts();
-        }
-
-        function renderAdminProducts() {
-            document.getElementById('admin-products-list').innerHTML = products.map((p, idx) => `
-                <div class="bg-white p-3 rounded-xl border border-walnut/10 space-y-2">
-                    <div class="flex gap-2">
-                        <input type="text" aria-label="اسم المنتج" value="${escapeHTML(p.name)}" oninput="updateProductField(${idx},'name',this.value)" class="flex-1 min-w-0 px-2 py-1 rounded bg-cream text-xs font-bold" placeholder="اسم المنتج">
-                        <button type="button" onclick="removeProduct(${idx})" class="text-red-600 text-xs font-bold px-2">حذف</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" aria-label="القسم" value="${escapeHTML(p.category)}" oninput="updateProductField(${idx},'category',this.value)" class="px-2 py-1 rounded bg-cream text-xs font-bold" placeholder="القسم">
-                        <input type="number" min="0" aria-label="السعر بالجنيه" value="${p.price}" oninput="updateProductField(${idx},'price',this.value)" class="px-2 py-1 rounded bg-cream text-xs font-black" placeholder="السعر">
-                        <input type="number" min="0" aria-label="سعر العرض بالجنيه" value="${p.salePrice ?? ''}" oninput="updateProductField(${idx},'salePrice',this.value)" class="px-2 py-1 rounded bg-cream text-xs font-black" placeholder="سعر العرض (اختياري)">
-                    </div>
-                    <input type="url" aria-label="رابط صورة المنتج" value="${escapeHTML(p.image)}" oninput="updateProductField(${idx},'image',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" placeholder="رابط الصورة (https://...)">
-                    <input type="text" aria-label="الخامة" value="${escapeHTML(p.material)}" oninput="updateProductField(${idx},'material',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" placeholder="الخامة">
-                        <input type="text" aria-label="شارة المنتج" value="${escapeHTML(p.badge)}" oninput="updateProductField(${idx},'badge',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" placeholder="شارة اختيارية: جديد، الأكثر طلبًا">
-                    <textarea aria-label="وصف المنتج" oninput="updateProductField(${idx},'description',this.value)" class="w-full px-2 py-1 rounded bg-cream text-xs" rows="2" placeholder="وصف المنتج">${escapeHTML(p.description)}</textarea>
-                </div>
-            `).join('');
-        }
-
-        function updateProductField(index, field, value) {
-            const product = products[index];
-            if (!product) return;
-            if (field === 'price') {
-                const price = Number(value);
-                product.price = Number.isFinite(price) && price >= 0 ? price : 0;
-                if (product.salePrice !== null && product.salePrice >= product.price) product.salePrice = null;
-            } else if (field === 'salePrice') {
-                const salePrice = value === '' ? null : Number(value);
-                product.salePrice = salePrice !== null && Number.isFinite(salePrice) && salePrice >= 0 && salePrice < product.price
-                    ? salePrice
-                    : null;
-            } else if (field === 'image') {
-                product.image = safeImageUrl(value);
-            } else if (['name', 'category', 'material', 'description', 'badge'].includes(field)) {
-                product[field] = value.trim();
-            }
-            renderProducts();
-        }
-
-        function removeProduct(index) {
-            products.splice(index, 1);
-            renderAdminProducts();
-            renderProducts();
-        }
-
-        function addNewProductRow() {
-            products.unshift(normalizeProduct({
-                id: `new-${Date.now()}`,
-                name: 'منتج جديد',
-                category: 'مطابخ',
-                price: 25000,
-                image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80'
-            }, products.length));
-            renderAdminProducts();
-            renderProducts();
-        }
-
-        function parseCSV(text) {
-            const rows = [];
-            let row = [];
-            let value = '';
-            let quoted = false;
-            for (let index = 0; index < text.length; index += 1) {
-                const char = text[index];
-                if (quoted) {
-                    if (char === '"' && text[index + 1] === '"') {
-                        value += '"';
-                        index += 1;
-                    } else if (char === '"') {
-                        quoted = false;
-                    } else {
-                        value += char;
-                    }
-                } else if (char === '"' && value === '') {
-                    quoted = true;
-                } else if (char === ',') {
-                    row.push(value);
-                    value = '';
-                } else if (char === '\n') {
-                    row.push(value.replace(/\r$/, ''));
-                    if (row.some(cell => cell.trim())) rows.push(row);
-                    row = [];
-                    value = '';
-                } else {
-                    value += char;
-                }
-            }
-            if (quoted) throw new Error('ملف CSV يحتوي على علامة اقتباس غير مكتملة.');
-            row.push(value.replace(/\r$/, ''));
-            if (row.some(cell => cell.trim())) rows.push(row);
-            return rows;
-        }
-
-        async function importProductsCsv(file) {
-            if (!file) return;
-            try {
-                const rows = parseCSV((await file.text()).replace(/^\uFEFF/, ''));
-                if (rows.length < 2) throw new Error('الملف لا يحتوي على منتجات.');
-                const headers = rows[0].map(header => header.trim().toLowerCase());
-                const required = ['name', 'category', 'price'];
-                if (required.some(header => !headers.includes(header))) {
-                    throw new Error('تأكد من وجود أعمدة name, category, price في الصف الأول.');
-                }
-                if (rows.length > 2001) throw new Error('الحد الأقصى 2000 منتج في الملف الواحد.');
-                const imported = rows.slice(1).map((cells, index) => {
-                    const row = Object.fromEntries(headers.map((header, cellIndex) => [header, cells[cellIndex] || '']));
-                    const price = Number(row.price);
-                    if (!row.name.trim() || !row.category.trim() || !Number.isFinite(price) || price < 0) {
-                        throw new Error(`راجع بيانات المنتج في الصف ${index + 2}.`);
-                    }
-                    return normalizeProduct({
-                        id: `csv-${Date.now()}-${index}`,
-                        name: row.name,
-                        category: row.category,
-                        price,
-                        image: row.image,
-                        description: row.description,
-                        material: row.material,
-                        salePrice: row.saleprice,
-                        badge: row.badge
-                    }, products.length + index);
-                });
-                products.push(...imported);
-                renderAdminProducts();
-                visibleProductCount = productsPerPage;
-                renderProducts();
-                showToast(`تم استيراد ${imported.length} منتج. اضغط حفظ التعديلات.`);
-            } catch (error) {
-                showToast(error.message || 'تعذر استيراد ملف CSV.');
-            } finally {
-                document.getElementById('products-csv-input').value = '';
-            }
-        }
-
-        function csvCell(value) {
-            return `"${String(value ?? '').replace(/"/g, '""')}"`;
-        }
-
-        function exportProductsCsv() {
-            const headers = ['name', 'category', 'price', 'salePrice', 'badge', 'image', 'description', 'material'];
-            const rows = products.map(product => headers.map(header => csvCell(product[header])).join(','));
-            const csv = `\uFEFF${headers.join(',')}\r\n${rows.join('\r\n')}`;
-            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'furniture-rayan-products.csv';
-            link.click();
-            URL.revokeObjectURL(url);
-        }
-
-        async function saveSiteSettings() {
-            siteConfig.heroTitle = document.getElementById('edit-hero-title').value.trim() || siteConfig.heroTitle;
-            siteConfig.heroDesc = document.getElementById('edit-hero-desc').value.trim() || siteConfig.heroDesc;
-            siteConfig.whatsappPhone = document.getElementById('edit-wa-phone').value.trim().replace(/\D/g, '') || siteConfig.whatsappPhone;
-            applySiteConfigToDOM();
-            renderProducts();
-            try {
-                localStorage.setItem('rayan-site-config', JSON.stringify({ ...siteConfig, products }));
-                localStorage.setItem('rayan-favorites', JSON.stringify([...favoriteProducts]));
-            } catch (error) {
-                console.error('Could not save the catalog on this device.', error);
-                showToast('تعذر الحفظ على هذا الجهاز. تحقق من مساحة التخزين.');
-                return;
-            }
-            if (typeof window.saveSiteConfigToDB === 'function') {
-                try {
-                    await window.saveSiteConfigToDB({ ...siteConfig, products });
-                } catch (error) {
-                    console.error('Could not sync the catalog with Firebase.', error);
-                    showToast('تم الحفظ على هذا الجهاز فقط؛ تعذرت المزامنة مع قاعدة البيانات.');
-                    return;
-                }
-                showToast('تم حفظ التعديلات ومزامنتها.');
-            } else {
-                showToast('تم الحفظ على هذا الجهاز فقط، ولن يظهر للزوار الآخرين.');
-            }
-            closeAdminModal();
-        }
-
-        document.getElementById('products-csv-input').addEventListener('change', (event) => {
-            importProductsCsv(event.target.files[0]);
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            readLocalSiteConfig();
-            applySiteConfigToDOM();
-            renderProducts();
-            updateCartUI();
-        });
-    </script>
-</body>
-</html>
+            <button
+              type="button"
+              data-fav-add-cart="${escapeHtml(item.id)}"
+              style="padding:7px 10px;cursor:pointer;font-size:13px;"
+            >
+              إضافة إلى سلة الطلبات
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+
+    syncCardFavoriteButtons();
+  }
+
+  openBtn?.addEventListener("click", openFavorites);
+  closeBtn?.addEventListener("click", closeFavorites);
+  backdrop?.addEventListener("click", closeFavorites);
+
+  // ربط أزرار المفضلة في بطاقات المنتجات
+  document.addEventListener("click", function (e) {
+    const toggleBtn = e.target.closest("[data-fav-toggle]");
+    if (!toggleBtn) return;
+
+    window.RayanFavoritesAPI.toggle({
+      id: toggleBtn.dataset.id || toggleBtn.dataset.name,
+      name: toggleBtn.dataset.name,
+      price: toggleBtn.dataset.price || 0,
+      material: toggleBtn.dataset.material || "",
+      category: toggleBtn.dataset.category || "",
+      image: toggleBtn.dataset.image || ""
+    });
+  });
+
+  // أحداث داخل قائمة المفضلة
+  listEl.addEventListener("click", function (e) {
+    const removeId = e.target.closest("[data-fav-remove]")?.dataset.favRemove;
+    const addCartId = e.target.closest("[data-fav-add-cart]")?.dataset.favAddCart;
+
+    if (removeId) {
+      window.RayanFavoritesAPI.remove(removeId);
+      return;
+    }
+
+    if (addCartId) {
+      const item = window.RayanFavoritesAPI.getItems().find((i) => String(i.id) === String(addCartId));
+      if (item && window.RayanCartAPI) {
+        window.RayanCartAPI.addItem({ ...item, qty: 1 });
+      }
+    }
+  });
+
+  moveToCartBtn?.addEventListener("click", function () {
+    const items = window.RayanFavoritesAPI.getItems();
+    if (!items.length || !window.RayanCartAPI) return;
+    items.forEach((item) => window.RayanCartAPI.addItem({ ...item, qty: 1 }));
+    closeFavorites();
+    document.getElementById("openCartBtn")?.click();
+  });
+
+  whatsappBtn?.addEventListener("click", function () {
+    const items = window.RayanFavoritesAPI.getItems();
+    if (!items.length) return;
+
+    const lines = [
+      "مرحبًا ورشة الريان (FURNITURE RAYAN)، هذه قائمة المنتجات المحفوظة في المفضلة وأرغب في استشارة حولها:"
+    ];
+    items.forEach((item, idx) => {
+      const mat = item.material ? ` (${item.material})` : "";
+      const price = item.price > 0 ? ` — ${formatEGP(item.price)}` : " — تسعير حسب المقاس";
+      lines.push(`${idx + 1}. ${item.name}${mat}${price}`);
+    });
+
+    const url = `https://wa.me/${RAYAN_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  clearBtn?.addEventListener("click", function () {
+    window.RayanFavoritesAPI.clear();
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === FAVORITES_STORAGE_KEY) {
+      renderFavorites();
+    }
+  });
+
+  window.addEventListener("rayan:favorites-updated", renderFavorites);
+  window.renderRayanFavorites = renderFavorites;
+
+  renderFavorites();
+})();
+</script>
