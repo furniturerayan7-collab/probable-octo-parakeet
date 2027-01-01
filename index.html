@@ -1,9 +1,42 @@
-<!-- زر المفضلة في الهيدر -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ورشة الريان - المفضلة</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<!-- أزرار الهيدر -->
 <button type="button" id="openFavoritesBtn" style="padding:8px 14px;cursor:pointer;font-weight:bold;">
   المفضلة (<span id="favoritesCountBadge">0</span>)
 </button>
+<button type="button" id="openCartBtn" style="padding:8px 14px;cursor:pointer;font-weight:bold;">
+  سلة الطلبات (<span id="cartCountBadge">0</span>)
+</button>
+<main style="padding:20px;font-family:system-ui,sans-serif;">
+  <h1>منتجات ورشة الريان</h1>
+  <article style="max-width:360px;border:1px solid #e5e7eb;border-radius:8px;padding:16px;">
+    <h2 style="margin-top:0;">مطبخ عمولة HPL</h2>
+    <p>مطبخ بتصميم حسب المقاس والخامات المطلوبة.</p>
+    <button
+      type="button"
+      data-fav-toggle
+      data-id="kitchen-hpl-01"
+      data-name="مطبخ عمولة HPL"
+      data-category="مطابخ"
+      data-material="HPL"
+      data-price="0"
+      data-fav-label-default="حفظ في المفضلة"
+      data-fav-label-active="محفوظ في المفضلة"
+      aria-pressed="false"
+    >
+      حفظ في المفضلة
+    </button>
+  </article>
+</main>
 
-<!-- طبقة التعتيم ونافذة المفضلة -->
+<!-- طبقة التعتيم ونافذتا المفضلة والسلة -->
 <div id="favoritesBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;"></div>
 
 <aside
@@ -37,9 +70,26 @@
   </div>
 </aside>
 
+<aside
+  id="rayanCartDrawer"
+  dir="rtl"
+  aria-label="سلة الطلبات"
+  style="display:none;position:fixed;top:0;right:0;width:min(420px,100vw);height:100vh;background:#fff;z-index:1000;padding:18px;box-sizing:border-box;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.15);font-family:system-ui,sans-serif;"
+>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:12px;">
+    <h3 style="margin:0;">سلة الطلبات</h3>
+    <button type="button" id="closeCartBtn" style="padding:4px 10px;cursor:pointer;">✕</button>
+  </div>
+  <div id="cartItemsList" style="margin:14px 0;display:grid;gap:10px;"></div>
+  <div id="cartEmptyState" style="display:none;padding:24px 8px;text-align:center;color:#555;">
+    لا توجد منتجات في السلة.
+  </div>
+</aside>
+
 <script>
 (function () {
   const FAVORITES_STORAGE_KEY = "rayan_favorites_v1";
+  const CART_STORAGE_KEY = "rayan_cart_v1";
   const RAYAN_WHATSAPP_NUMBER = "201090546262";
 
   function normalizeFav(raw) {
@@ -79,6 +129,56 @@
     return clean;
   }
 
+  function normalizeCartItem(raw) {
+    const item = normalizeFav(raw);
+    if (!item) return null;
+    const qty = Math.max(1, Math.floor(Number(raw.qty) || 1));
+    return { ...item, qty };
+  }
+
+  function loadCart() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+      const clean = Array.isArray(parsed) ? parsed.map(normalizeCartItem).filter(Boolean) : [];
+      window.rayanCart = clean;
+      return clean;
+    } catch (_) {
+      window.rayanCart = [];
+      return [];
+    }
+  }
+
+  function saveCart(items) {
+    const clean = (Array.isArray(items) ? items : []).map(normalizeCartItem).filter(Boolean);
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(clean));
+    } catch (_) {}
+    window.rayanCart = clean;
+    window.dispatchEvent(new CustomEvent("rayan:cart-updated", { detail: { items: clean } }));
+    return clean;
+  }
+
+  window.RayanCartAPI = {
+    getItems: () => loadCart(),
+    addItem(product) {
+      const normalized = normalizeCartItem(product);
+      if (!normalized) return loadCart();
+      const current = loadCart();
+      const existing = current.find((item) => item.id === normalized.id);
+      if (existing) {
+        existing.qty += normalized.qty;
+        return saveCart(current);
+      }
+      return saveCart([normalized, ...current]);
+    },
+    remove(id) {
+      return saveCart(loadCart().filter((item) => item.id !== String(id)));
+    },
+    clear() {
+      return saveCart([]);
+    }
+  };
+
   window.RayanFavoritesAPI = {
     getItems: () => loadFavorites(),
     has(id) {
@@ -114,6 +214,12 @@
   const moveToCartBtn = document.getElementById("favoritesMoveToCartBtn");
   const whatsappBtn = document.getElementById("favoritesWhatsappBtn");
   const clearBtn = document.getElementById("clearFavoritesBtn");
+  const cartDrawer = document.getElementById("rayanCartDrawer");
+  const cartOpenBtn = document.getElementById("openCartBtn");
+  const cartCloseBtn = document.getElementById("closeCartBtn");
+  const cartListEl = document.getElementById("cartItemsList");
+  const cartEmptyEl = document.getElementById("cartEmptyState");
+  const cartBadgeEl = document.getElementById("cartCountBadge");
 
   function escapeHtml(text) {
     return String(text || "")
@@ -134,6 +240,16 @@
 
   function closeFavorites() {
     drawer.style.display = "none";
+    backdrop.style.display = "none";
+  }
+
+  function openCart() {
+    cartDrawer.style.display = "block";
+    backdrop.style.display = "block";
+  }
+
+  function closeCart() {
+    cartDrawer.style.display = "none";
     backdrop.style.display = "none";
   }
 
@@ -205,9 +321,28 @@
     syncCardFavoriteButtons();
   }
 
+  function renderCart() {
+    const items = window.RayanCartAPI.getItems();
+    cartBadgeEl.textContent = String(items.reduce((total, item) => total + item.qty, 0));
+    cartEmptyEl.style.display = items.length ? "none" : "block";
+    cartListEl.innerHTML = items.map((item) => `
+      <div style="border:1px solid #e5e7eb;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-weight:bold;">${escapeHtml(item.name)}</div>
+          <div style="font-size:13px;margin-top:4px;">الكمية: ${item.qty} · ${item.price > 0 ? formatEGP(item.price) : "تسعير حسب المقاس"}</div>
+        </div>
+        <button type="button" data-cart-remove="${escapeHtml(item.id)}" style="border:none;background:transparent;color:#b91c1c;cursor:pointer;">
+          إزالة
+        </button>
+      </div>
+    `).join("");
+  }
+
   openBtn?.addEventListener("click", openFavorites);
   closeBtn?.addEventListener("click", closeFavorites);
   backdrop?.addEventListener("click", closeFavorites);
+  cartOpenBtn?.addEventListener("click", openCart);
+  cartCloseBtn?.addEventListener("click", closeCart);
 
   // ربط أزرار المفضلة في بطاقات المنتجات
   document.addEventListener("click", function (e) {
@@ -236,7 +371,7 @@
 
     if (addCartId) {
       const item = window.RayanFavoritesAPI.getItems().find((i) => String(i.id) === String(addCartId));
-      if (item && window.RayanCartAPI) {
+      if (item) {
         window.RayanCartAPI.addItem({ ...item, qty: 1 });
       }
     }
@@ -244,10 +379,15 @@
 
   moveToCartBtn?.addEventListener("click", function () {
     const items = window.RayanFavoritesAPI.getItems();
-    if (!items.length || !window.RayanCartAPI) return;
+    if (!items.length) return;
     items.forEach((item) => window.RayanCartAPI.addItem({ ...item, qty: 1 }));
     closeFavorites();
-    document.getElementById("openCartBtn")?.click();
+    openCart();
+  });
+
+  cartListEl.addEventListener("click", function (e) {
+    const removeId = e.target.closest("[data-cart-remove]")?.dataset.cartRemove;
+    if (removeId) window.RayanCartAPI.remove(removeId);
   });
 
   whatsappBtn?.addEventListener("click", function () {
@@ -275,11 +415,18 @@
     if (e.key === FAVORITES_STORAGE_KEY) {
       renderFavorites();
     }
+    if (e.key === CART_STORAGE_KEY) {
+      renderCart();
+    }
   });
 
   window.addEventListener("rayan:favorites-updated", renderFavorites);
+  window.addEventListener("rayan:cart-updated", renderCart);
   window.renderRayanFavorites = renderFavorites;
 
   renderFavorites();
+  renderCart();
 })();
 </script>
+</body>
+</html>
